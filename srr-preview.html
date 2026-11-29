@@ -1176,5 +1176,81 @@ if(/[?&](wh=khalidiya\b|kh=)/i.test(location.search)){var khSt=document.createEl
  ["buildMail","ackMail","buildDoc"].forEach(function(k){if(typeof window[k]==="function"){var f=window[k];window[k]=function(o){var r=f.apply(this,arguments);return r&&typeof r.then==="function"?r.then(function(x){return fix(x,o)}):fix(r,o)}}});
 })();
 </script>
+<script>
+/* ===== فرز الشحنات: إشعار وصول شحنة بدون أصناف، والمستودع يفرز ويسجّل (?sort=NO) ===== */
+(function(){
+ var PG=location.pathname.split("/").pop()||"srr.html",BASE="https://svstore-sa.github.io/sv-order/"+PG;
+ window.SORT=false;
+ var kin=$("k-in");if(!kin)return;
+ var kb=document.createElement("button");kb.type="button";kb.className="type";kb.id="k-sort";kb.dataset.k="in";kb.dataset.sort="1";
+ kb.innerHTML="<b>فرز الشحنات</b><span>شحنة وصلت ← المستودع يحدد الأصناف</span>";kin.parentNode.insertBefore(kb,kin.nextSibling);
+ var bx=document.createElement("label");bx.className="f";bx.htmlFor="sortBoxes";bx.id="sortBoxesBox";bx.hidden=true;bx.innerHTML="عدد الكراتين أو الطرود / Cartons<input id='sortBoxes' type='number' min='0' dir='ltr' inputmode='numeric'>";
+ var inv=$("inv");inv.closest("label").parentNode.insertBefore(bx,inv.closest("label").nextSibling);
+ var info=document.createElement("div");info.id="sortInfo";info.hidden=true;info.style.cssText="grid-column:1/-1;background:#EEF6F1;border:1px solid #BFDCCB;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7";
+ info.innerHTML="📦 <b>فرز الشحنات:</b> أرسل إشعار إن فيه شحنة وصلت أو طالعة من الجمارك <b>بدون ما تختار أصناف</b>. يوصل الإيميل للمستودع وفيه زر <b>«افرز وسجّل الأصناف»</b>، والمستودع يحدد وش وصل فعلًا ويسجله، والرصيد يتحدث بعد تأكيده.";
+ bx.parentNode.insertBefore(info,bx.parentNode.firstChild);
+ var invLab=inv.closest("label").firstChild,invOld=invLab&&invLab.nodeType===3?invLab.nodeValue:"";
+ var HIDE=[".scan",".lsbar","#stkNote","#list","label[for=po]","label[for=inSrc]"];
+ function ui(){var on=SORT&&K==="in";info.hidden=bx.hidden=!on;
+  HIDE.forEach(function(q){var e=document.querySelector(q);if(e)e.style.display=on?"none":""});
+  if(invLab&&invLab.nodeType===3)invLab.nodeValue=on?"رقم البوليصة أو الشحنة / AWB or shipment no.":invOld;
+  kb.setAttribute("aria-pressed",on);if(on)kin.setAttribute("aria-pressed","false");
+  if(on){$("inSrc").value="مورد";$("hSub").textContent="فرز الشحنات · شحنة وصلت والمستودع يحدد الأصناف";var nl=$("notesLab");if(nl)nl.textContent="ملاحظات عن الشحنة (اختياري)";}
+  var g=$("go");if(g&&on)g.disabled=false;if(window.SORTNO){$("hTitle").textContent="فرز الشحنة "+SORTNO;$("hSub").textContent="اختر الأصناف اللي وصلت واكتب الكمية"}}
+ document.querySelectorAll(".type").forEach(function(b){if(b!==kb)b.addEventListener("click",function(){SORT=false;setTimeout(ui,0)})});
+ kb.addEventListener("click",function(){kin.click();SORT=true;ui();setTimeout(ui,0)});
+ var _sr=showRoute;showRoute=function(){var r=_sr.apply(this,arguments);ui();return r};
+ if(typeof sum==="function"){var _sum=sum;sum=function(){var r=_sum.apply(this,arguments);if(SORT&&K==="in"&&$("go"))$("go").disabled=false;return r}}
+ function v(id){var e=$(id);return e?String(e.value||"").trim():""}
+ function mailHtml(o,link){var G="#0B5A2E",td="padding:8px 12px;border-bottom:1px solid #dfe7e2;font-size:14px",R=function(a,b){return b?"<tr><td style='"+td+";color:#6b7a72;width:38%'>"+a+"</td><td style='"+td+"'><b>"+esc(b)+"</b></td></tr>":""};
+  return "<div dir='rtl' style='font-family:Arial,Tahoma,sans-serif;background:#f3f7f5;padding:16px'><table role='presentation' cellpadding='0' cellspacing='0' border='0' style='max-width:640px;width:100%;margin:0 auto;background:#fff;border:1px solid #dfe7e2'>"+
+  "<tr><td style='background:"+G+";color:#fff;padding:16px 20px'><div style='font-size:13px;opacity:.85'>SV STORE · فرز الشحنات</div><div style='font-size:20px;font-weight:bold;margin-top:4px'>📦 وصلت شحنة جديدة – SRRNOX</div></td></tr>"+
+  "<tr><td style='padding:16px 20px 6px;font-size:15px;line-height:1.7'>السلام عليكم،<br>فيه شحنة وصلت للمستودع"+(o.sup?" من <b>"+esc(o.sup)+"</b>":"")+"، والأصناف ما انحددت. <b>المطلوب من المستودع:</b> افرز الشحنة وسجّل الأصناف والكميات اللي وصلت فعلًا من الزر تحت، وبعدها أكّد الاستلام عشان يتحدث الرصيد.</td></tr>"+
+  "<tr><td style='padding:6px 20px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border:1px solid #dfe7e2'>"+R("رقم الإشعار","SRRNOX")+R("المورد",o.sup)+R("رقم البوليصة أو الشحنة",o.inv)+R("عدد الكراتين",o.boxes)+R("تاريخ الوصول المتوقع",o.rb)+R("الأولوية",o.pri==="Urgent"?"عاجل":"عادي")+R("مقدم الإشعار",o.by)+R("ملاحظات",o.notes)+(o.img?R("المرفقات","صورة البوليصة أو الفاتورة في ملف PDF المرفق"):"")+"</table></td></tr>"+
+  "<tr><td align='center' style='padding:18px 20px'><table role='presentation' cellpadding='0' cellspacing='0' border='0'><tr><td bgcolor='"+G+"' style='background-color:"+G+";border-radius:8px'><a href='"+link+"' style='display:inline-block;padding:13px 26px;color:#fff;text-decoration:none;font-weight:bold;font-size:16px'>📦 افرز وسجّل الأصناف</a></td></tr></table><div style='font-size:12px;color:#6b7a72;margin-top:8px' dir='ltr'>"+link+"</div></td></tr>"+
+  "<tr><td style='background:#f6f8f6;padding:10px 20px;font-size:11px;color:#5b6b62;border-top:1px solid #dfe7e2'>SV STORE – إشعار تلقائي من نظام حركة المخزون · لا ترد على هذا الإيميل.</td></tr></table></div>"}
+ function docHtml(o){var G="#0B5A2E",R=function(a,b){return "<tr><td style='border:1px solid #999;padding:6px 8px;width:34%;background:#f3f7f5'>"+a+"</td><td style='border:1px solid #999;padding:6px 8px'>"+esc(b||"—")+"</td></tr>"};
+  return "<div dir='rtl' style='font-family:Arial,sans-serif;width:720px;margin:0 auto'><div style='background:"+G+";color:#fff;padding:12px 16px;font-size:18px;font-weight:bold'>SHIPMENT ARRIVAL NOTICE – إشعار وصول شحنة للفرز · SRRNOX</div><table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:13px'>"+R("المورد / Supplier",o.sup)+R("رقم البوليصة / AWB",o.inv)+R("عدد الكراتين / Cartons",o.boxes)+R("تاريخ الوصول المتوقع / Expected",o.rb)+R("مقدم الإشعار / By",o.by)+R("الإيميل / Email",o.em)+R("ملاحظات / Notes",o.notes)+"</table><p style='font-size:12px;color:#555'>الأصناف تتحدد بعد الفرز في المستودع.</p></div>"+
+  (o.img?(GRNIMGS.length?GRNIMGS:[GRNIMG]).map(function(u){return "<div style='page-break-before:always;width:720px;margin:0 auto'><div style='color:"+G+";font-weight:bold;font-size:12px;margin-bottom:8px'>AWB / INVOICE – البوليصة أو الفاتورة</div><img src='"+u+"' style='width:100%;border:1px solid #ccc'></div>"}).join(""):"")}
+ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("#go")||!(SORT&&K==="in"))return;e.stopImmediatePropagation();e.preventDefault();
+  if(window._sortBusy)return;var m=$("msg"),btn=$("go");m.textContent="";
+  var o={k:"in",sup:v("sup"),inv:v("inv"),boxes:v("sortBoxes"),rb:v("reqby"),pri:(document.querySelector("input[name=pri]:checked")||{}).value||"Normal",by:v("by"),payroll:v("payroll"),tel:v("tel"),loc:v("loc"),em:v("em"),cc:v("ccEm").split(/[;,\s]+/).filter(Boolean),notes:v("notes"),img:!!GRNIMG};
+  if(!o.sup){m.textContent="اكتب اسم المورد أو الجهة (لو ما تعرفه اكتب «غير معروف»).";$("sup").focus();return}
+  if(!o.by){m.textContent="اكتب اسم مقدم الإشعار.";$("by").focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.em)){m.textContent="اكتب بريدك الإلكتروني صحيح.";$("em").focus();return}
+  if(o.cc.some(function(x){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)})){m.textContent="إيميل «نسخة إلى» غير صحيح.";$("ccEm").focus();return}
+  var r=routeOf(),link=BASE+"?sort=SRRNOX";window._sortBusy=true;btn.disabled=true;btn.textContent="جاري الإرسال…";
+  var note="فرز شحنة – الأصناف يحددها المستودع"+(o.boxes?" – "+o.boxes+" كرتون":"")+(o.notes?" | "+o.notes:"");
+  var item={ReqType:"Receipt",FromLoc:"مورد",ToLoc:"Main Warehouse (WH-M)",ReqDate:iso(new Date()),Priority:o.pri,StoreType:"Supplier",StoreName:"مورد → WH-M",RequestedBy:o.by+(o.payroll?" ("+o.payroll+")":""),Location:o.loc,Contact:o.tel,Notes:note,SStatus:"بانتظار الفرز",Yr:new Date().getFullYear(),ReqEmail:o.em,Deducted:false,Supplier:o.sup,InvoiceNo:o.inv};
+  var rbd=o.rb?new Date(o.rb):null;if(rbd&&!isNaN(rbd))item.RequiredBy=iso(rbd);
+  var to=[r.to,r.cc,o.em].concat(o.cc),seen={};to=to.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";");
+  var body={teams:"📦 فرز شحنة SRRNOX – من "+o.sup+(o.inv?" – بوليصة "+o.inv:"")+(o.boxes?" – "+o.boxes+" كرتون":"")+" – مقدم الإشعار: "+o.by,prefix:"GRN",to:to,cc:o.cc.join(";"),subject:"📦 وصلت شحنة للفرز – SRRNOX – "+o.sup,mail:mailHtml(o,link),doc:docHtml(o),item:item,lines:[]};
+  (FLOW?fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}):Promise.resolve(new Response(JSON.stringify({no:"GRN-2026-0001 (معاينة)"}),{status:200})))
+  .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json().catch(function(){return {}})}).then(function(j){var no=j&&j.no?j.no:"(وصل الإشعار)";
+   $("doneNo").textContent=no;$("doneTo").innerHTML="انرسل إشعار وصول الشحنة إلى "+esc(r.to)+(r.cc?" ونسخة إلى "+esc(r.cc):"")+" ولك على "+esc(o.em)+". المستودع يفرز الشحنة ويسجّل الأصناف من الزر اللي في الإيميل.";
+   var dp=$("dlPdf");if(dp)dp.hidden=true;$("frm").hidden=true;var bar=document.querySelector(".bar");if(bar)bar.hidden=true;$("done").hidden=false;$("done").scrollIntoView({behavior:"smooth",block:"start"});
+  }).catch(function(e){m.textContent="ما وصل الإشعار ("+e.message+"). تأكد من الاتصال وجرّب مرة ثانية."}).finally(function(){window._sortBusy=false;btn.disabled=false;btn.textContent="إرسال الطلب"});
+ },true);
+
+ /* صفحة الفرز للمستودع */
+ var mm=location.search.match(/[?&]sort=([A-Z]{3}-\d{4}-\d{4})/);if(!mm)return;var NO=mm[1];window.SORTNO=NO;
+ ["promo","mainNote","typesCard"].forEach(function(id){var e=$(id);if(e){e.hidden=true;e.style.setProperty("display","none","important")}});
+ kin.click();SORT=false;
+ var ban=document.createElement("section");ban.className="card";ban.id="sortBan";ban.style.borderColor="var(--brand)";ban.innerHTML="<p style='margin:0'>جاري تحميل إشعار الشحنة "+esc(NO)+"…</p>";
+ $("frm").parentNode.insertBefore(ban,$("frm"));
+ $("hTitle").textContent="فرز الشحنة "+NO;$("hSub").textContent="اختر الأصناف اللي وصلت واكتب الكمية";
+ var av=$("avOnly");if(av){av.checked=false;if(typeof render==="function")render()}
+ var ref="فرز الشحنة "+NO;
+ if(typeof FUL==="undefined"||!FUL){ban.innerHTML="<b>الصفحة غير مفعّلة.</b>";return}
+ fetch(FUL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"get",no:NO})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var h=j&&j.srr;
+  if(!h){ban.innerHTML="<b>ما لقينا الإشعار "+esc(NO)+"</b><p style='margin:0'>تأكد من الرابط اللي في الإيميل.</p>";$("frm").hidden=true;return}
+  var R=function(a,b){return b?"<div><span style='color:var(--muted);font-size:13px'>"+a+"</span><br><b>"+esc(b)+"</b></div>":""};
+  ban.innerHTML="<h2 style='margin:0'>📦 فرز الشحنة <span dir='ltr'>"+esc(NO)+"</span></h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px'>"+R("المورد",h.Supplier)+R("البوليصة",h.InvoiceNo)+R("مقدم الإشعار",h.RequestedBy)+R("الحالة",h.SStatus)+R("ملاحظات",h.Notes)+"</div><p style='margin:0;font-size:14px'>اختر الأصناف اللي وصلت فعلًا (بالباركود أو البحث) واكتب الكمية، واكتب اسمك وإيميلك تحت، واضغط «إرسال الطلب». بعدها تنفتح لك صفحة تأكيد الاستلام على طول عشان يتحدث الرصيد.</p>";
+  if(h.Supplier)$("sup").value=h.Supplier;if(h.InvoiceNo)$("inv").value=h.InvoiceNo;$("notes").value=ref;
+ }).catch(function(){ban.innerHTML="<b>تعذّر تحميل الإشعار.</b><p style='margin:0'>جرّب مرة ثانية بعد قليل.</p>"});
+ var _col=collect;collect=function(){var o=_col();if(o.notes.indexOf(ref)<0)o.notes=ref+(o.notes?" | "+o.notes:"");return o};
+ new MutationObserver(function(){var d=$("done");if(d&&!d.hidden){var no=($("doneNo").textContent||"").trim();if(/^[A-Z]{3}-\d{4}-\d{4}$/.test(no)){$("doneTo").innerHTML="انسجلت الأصناف في "+esc(no)+". جاري فتح صفحة تأكيد الاستلام…";setTimeout(function(){location.href=location.pathname+"?f="+no},1200)}}}).observe($("done"),{attributes:true,attributeFilter:["hidden"]});
+})();
+</script>
 </body>
 </html>
