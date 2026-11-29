@@ -1,0 +1,492 @@
+- pmLogo:
+    Control: Image@2.2.3
+    Properties:
+      Height: =40
+      Image: ="https://posmena.com/images/brand/posmena-logo.png"
+      ImagePosition: =ImagePosition.Fit
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =172
+      X: =20 + (Parent.Width - 240) - 172
+      Y: =146
+- pmTitle:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(0, 76, 42, 1)
+      Font: =Font.'Segoe UI'
+      Height: =26
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =16
+      Text: =If(varLang = "en", "POSMena · stores", "POSMena · المتاجر")
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =360
+      X: =20 + (Parent.Width - 240) - 172 - 12 - 360
+      Y: =145
+      FontWeight: =FontWeight.Bold
+- pmSub:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="نظام الكاشير ونقاط البيع في متاجر SV"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =360
+      X: =20 + (Parent.Width - 240) - 172 - 12 - 360
+      Y: =171
+- pmK1Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.View
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =72
+      HoverFill: =RGBA(255, 255, 255, 1)
+      PressedFill: =RGBA(255, 255, 255, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3)
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10
+      Y: =197
+- pmK1T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =18
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="مبيعات المتاجر"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10 + 8
+      Y: =203
+- pmK1V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(0, 76, 42, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =17
+      Text: =Text((Value(Substitute(svHmK1.Text, ",", "")) - Value(Substitute(svHmK0.Text, ",", ""))), "#,##0")
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10 + 8
+      Y: =220
+      FontWeight: =FontWeight.Bold
+- pmK1S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =16
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="ريال · من POSMena"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10 + 8
+      Y: =248
+- pmK2Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.View
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =72
+      HoverFill: =RGBA(255, 255, 255, 1)
+      PressedFill: =RGBA(255, 255, 255, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3)
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10
+      Y: =197
+- pmK2T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =18
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="عدد الفواتير"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10 + 8
+      Y: =203
+- pmK2V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(0, 76, 42, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =17
+      Text: =svHmK2.Text
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10 + 8
+      Y: =220
+      FontWeight: =FontWeight.Bold
+- pmK2S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =16
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="فاتورة"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10 + 8
+      Y: =248
+- pmK3Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.View
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =72
+      HoverFill: =RGBA(255, 255, 255, 1)
+      PressedFill: =RGBA(255, 255, 255, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3)
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10
+      Y: =197
+- pmK3T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =18
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="متوسط الفاتورة"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10 + 8
+      Y: =203
+- pmK3V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(0, 76, 42, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =17
+      Text: =svHmK3.Text
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10 + 8
+      Y: =220
+      FontWeight: =FontWeight.Bold
+- pmK3S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =16
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="ريال"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 16
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10 + 8
+      Y: =248
+- pmB1Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.Edit
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =120
+      HoverFill: =RGBA(233, 239, 234, 1)
+      PressedFill: =RGBA(220, 230, 222, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3)
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10
+      Y: =285
+      OnSelect: =Set(varSVTab, 10); Set(varSVHl, Blank())
+- pmB1I:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Center
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =40
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =20
+      Text: ="🏬"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =40
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10 + (((Parent.Width - 240) - 20) / 3) - 56
+      Y: =301
+      Fill: =RGBA(233, 239, 234, 1)
+      OnSelect: =Select(pmB1Bg)
+- pmB1T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =15
+      Text: ="أرصدة المتاجر"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 32
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10 + 16
+      Y: =347
+      FontWeight: =FontWeight.Bold
+- pmB1S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: ="كميات كل متجر من POSMena"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 32
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 20) / 3) - 0 * 10 + 16
+      Y: =375
+- pmB2Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.Edit
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =120
+      HoverFill: =RGBA(233, 239, 234, 1)
+      PressedFill: =RGBA(220, 230, 222, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3)
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10
+      Y: =285
+      OnSelect: =Set(varSVTab, 11); Set(varSVHl, Blank())
+- pmB2I:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Center
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =40
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =20
+      Text: ="↔️"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =40
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10 + (((Parent.Width - 240) - 20) / 3) - 56
+      Y: =301
+      Fill: =RGBA(233, 239, 234, 1)
+      OnSelect: =Select(pmB2Bg)
+- pmB2T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =15
+      Text: ="التحويلات"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 32
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10 + 16
+      Y: =347
+      FontWeight: =FontWeight.Bold
+- pmB2S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: ="التحويلات بين المتاجر"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 32
+      X: =20 + (Parent.Width - 240) - (1 + 1) * (((Parent.Width - 240) - 20) / 3) - 1 * 10 + 16
+      Y: =375
+- pmB3Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.Edit
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =120
+      HoverFill: =RGBA(233, 239, 234, 1)
+      PressedFill: =RGBA(220, 230, 222, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3)
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10
+      Y: =285
+      OnSelect: =Set(varSVTab, 12); Set(varSVHl, Blank())
+- pmB3I:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Center
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =40
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =20
+      Text: ="📋"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =40
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10 + (((Parent.Width - 240) - 20) / 3) - 56
+      Y: =301
+      Fill: =RGBA(233, 239, 234, 1)
+      OnSelect: =Select(pmB3Bg)
+- pmB3T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =15
+      Text: ="الجرود"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 32
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10 + 16
+      Y: =347
+      FontWeight: =FontWeight.Bold
+- pmB3S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: ="جرود المتاجر من POSMena"
+      Visible: =Coalesce(varSVTab, 1) = 15
+      Width: =(((Parent.Width - 240) - 20) / 3) - 32
+      X: =20 + (Parent.Width - 240) - (2 + 1) * (((Parent.Width - 240) - 20) / 3) - 2 * 10 + 16
+      Y: =375
