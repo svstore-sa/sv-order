@@ -1,0 +1,504 @@
+- slDBg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(214, 223, 216, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.View
+      DisabledBorderColor: =RGBA(214, 223, 216, 1)
+      DisabledFill: =RGBA(255, 255, 255, 1)
+      Fill: =RGBA(255, 255, 255, 1)
+      Height: =Parent.Height - 281 - 14
+      HoverFill: =RGBA(255, 255, 255, 1)
+      PressedFill: =RGBA(255, 255, 255, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =380
+      X: =20
+      Y: =281
+- slDNo:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =13
+      Text: =If(IsBlank(slGal.Selected.Title), "اختر طلب من القائمة", "طلب رقم " & slGal.Selected.Title)
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =234
+      X: =150
+      Y: =291
+      FontWeight: =FontWeight.Bold
+- slDSt:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderThickness: =0
+      Color: |-
+        =If(slGal.Selected.Status in ["تم التوصيل", "تم التنفيذ"], RGBA(11, 90, 46, 1), slGal.Selected.Status in ["ملغي", "مسترجع", "قيد الإسترجاع"], RGBA(179, 38, 30, 1), slGal.Selected.Status = "قيد التنفيذ", RGBA(138, 90, 0, 1), RGBA(31, 78, 153, 1))
+      Fill: |-
+        =If(slGal.Selected.Status in ["تم التوصيل", "تم التنفيذ"], RGBA(230, 241, 234, 1), slGal.Selected.Status in ["ملغي", "مسترجع", "قيد الإسترجاع"], RGBA(253, 236, 236, 1), slGal.Selected.Status = "قيد التنفيذ", RGBA(255, 243, 220, 1), RGBA(231, 238, 249, 1))
+      FontWeight: =FontWeight.Bold
+      Height: =26
+      HoverFill: |-
+        =If(slGal.Selected.Status in ["تم التوصيل", "تم التنفيذ"], RGBA(230, 241, 234, 1), slGal.Selected.Status in ["ملغي", "مسترجع", "قيد الإسترجاع"], RGBA(253, 236, 236, 1), slGal.Selected.Status = "قيد التنفيذ", RGBA(255, 243, 220, 1), RGBA(231, 238, 249, 1))
+      PressedFill: |-
+        =If(slGal.Selected.Status in ["تم التوصيل", "تم التنفيذ"], RGBA(230, 241, 234, 1), slGal.Selected.Status in ["ملغي", "مسترجع", "قيد الإسترجاع"], RGBA(253, 236, 236, 1), slGal.Selected.Status = "قيد التنفيذ", RGBA(255, 243, 220, 1), RGBA(231, 238, 249, 1))
+      RadiusBottomLeft: =13
+      RadiusBottomRight: =13
+      RadiusTopLeft: =13
+      RadiusTopRight: =13
+      Size: =9
+      Text: =slGal.Selected.Status
+      Visible: =Coalesce(varSVTab, 1) = 14 && !IsBlank(slGal.Selected.Title)
+      Width: =108
+      X: =34
+      Y: =292
+- slDDt:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =18
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: =Text(slGal.Selected.OrderDate, "dd/mm/yyyy · hh:mm")
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =348
+      X: =36
+      Y: =318
+- slDI1T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =15
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="العميل"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =210
+      Y: =340
+- slDI1V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: =slGal.Selected.Customer
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =210
+      Y: =355
+      FontWeight: =FontWeight.Bold
+- slDI2T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =15
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="المدينة"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =36
+      Y: =340
+- slDI2V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: =slGal.Selected.City
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =36
+      Y: =355
+      FontWeight: =FontWeight.Bold
+- slDI3T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =15
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="طريقة الدفع"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =210
+      Y: =376
+- slDI3V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: |-
+        =Switch(slGal.Selected.PayMethod, "mada", "مدى", "credit_card", "بطاقة ائتمان", "stc_pay", "STC Pay", "bank", "تحويل بنكي", "external_epayment", "دفع إلكتروني", "waiting", "بانتظار الدفع", slGal.Selected.PayMethod)
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =210
+      Y: =391
+      FontWeight: =FontWeight.Bold
+- slDI4T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =15
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: ="عدد القطع"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =36
+      Y: =376
+- slDI4V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: =Text(slGal.Selected.ItemsCount)
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =174
+      X: =36
+      Y: =391
+      FontWeight: =FontWeight.Bold
+- slDLH:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(0, 76, 42, 1)
+      Font: =Font.'Segoe UI'
+      Height: =22
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: ="الأصناف"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =348
+      X: =36
+      Y: =414
+      FontWeight: =FontWeight.Bold
+      Fill: =RGBA(233, 239, 234, 1)
+- slLn:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      Height: =Max(60, Parent.Height - 438 - 114)
+      Items: =Filter(SV_SallaOrderLines, OrderRef = slGal.Selected.OrderId)
+      ShowScrollbar: =true
+      TemplatePadding: =0
+      TemplateSize: =44
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =348
+      X: =36
+      Y: =438
+    Children:
+      - slLnN:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(29, 42, 34, 1)
+            Font: =Font.'Segoe UI'
+            Height: =22
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            Size: =9
+            Text: =ThisItem.PName
+            Visible: =true
+            Width: =Parent.TemplateWidth - 100
+            X: =0
+            Y: =2
+            FontWeight: =FontWeight.Bold
+      - slLnC:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(95, 111, 101, 1)
+            Font: =Font.'Segoe UI'
+            Height: =18
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            Size: =8
+            Text: =ThisItem.ItemCode & "  ·  الكمية " & Text(ThisItem.Qty)
+            Visible: =true
+            Width: =Parent.TemplateWidth - 100
+            X: =0
+            Y: =22
+      - slLnP:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Left
+            Color: =RGBA(29, 42, 34, 1)
+            Font: =Font.'Segoe UI'
+            Height: =Parent.TemplateHeight
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            Size: =10
+            Text: =Text(ThisItem.LineTotal, "#,##0.00")
+            Visible: =true
+            Width: =100
+            X: =Parent.TemplateWidth - 100
+            Y: =0
+            FontWeight: =FontWeight.Bold
+- slDT1L:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="قبل الضريبة"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =297
+      Y: =Parent.Height - 108 + 0
+- slDT1V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Left
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: =If(IsBlank(slGal.Selected.Title), "", Text(slGal.Selected.SubTotal, "#,##0.00"))
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =210
+      Y: =Parent.Height - 108 + 0
+      FontWeight: =FontWeight.Bold
+- slDT2L:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="الضريبة 15%"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =297
+      Y: =Parent.Height - 108 + 20
+- slDT2V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Left
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: =If(IsBlank(slGal.Selected.Title), "", Text(slGal.Selected.VAT, "#,##0.00"))
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =210
+      Y: =Parent.Height - 108 + 20
+      FontWeight: =FontWeight.Bold
+- slDT3L:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="الشحن"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =123
+      Y: =Parent.Height - 108 + 0
+- slDT3V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Left
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: =If(IsBlank(slGal.Selected.Title), "", Text(slGal.Selected.Shipping, "#,##0.00"))
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =36
+      Y: =Parent.Height - 108 + 0
+      FontWeight: =FontWeight.Bold
+- slDT4L:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(95, 111, 101, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="الخصم"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =123
+      Y: =Parent.Height - 108 + 20
+- slDT4V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Left
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =20
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: =If(IsBlank(slGal.Selected.Title), "", Text(slGal.Selected.Discount, "#,##0.00"))
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =87
+      X: =36
+      Y: =Parent.Height - 108 + 20
+      FontWeight: =FontWeight.Bold
+- slDTotBg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(238, 246, 241, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.View
+      DisabledBorderColor: =RGBA(238, 246, 241, 1)
+      DisabledFill: =RGBA(238, 246, 241, 1)
+      Fill: =RGBA(238, 246, 241, 1)
+      Height: =36
+      HoverFill: =RGBA(238, 246, 241, 1)
+      PressedFill: =RGBA(238, 246, 241, 1)
+      RadiusBottomLeft: =8
+      RadiusBottomRight: =8
+      RadiusTopLeft: =8
+      RadiusTopRight: =8
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =356
+      X: =32
+      Y: =Parent.Height - 62
+- slDTotL:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(29, 42, 34, 1)
+      Font: =Font.'Segoe UI'
+      Height: =36
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =10
+      Text: ="المجموع شامل الضريبة"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =170
+      X: =210
+      Y: =Parent.Height - 62
+      FontWeight: =FontWeight.Bold
+- slDTotV:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Left
+      Color: =RGBA(0, 76, 42, 1)
+      Font: =Font.'Segoe UI'
+      Height: =36
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =12
+      Text: =If(IsBlank(slGal.Selected.Title), "", Text(slGal.Selected.Total, "#,##0.00") & " ريال")
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =170
+      X: =40
+      Y: =Parent.Height - 62
+      FontWeight: =FontWeight.Bold
