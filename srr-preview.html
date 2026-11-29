@@ -1284,5 +1284,24 @@ if(/[?&](wh=khalidiya\b|kh=)/i.test(location.search)){var khSt=document.createEl
  new MutationObserver(function(){var d=$("done");if(d&&!d.hidden)ccRemember()}).observe($("done"),{attributes:true,attributeFilter:["hidden"]});
 })();
 </script>
+<script>
+/* ===== طلب الإدارة بتحويل بنكي: بدون مدير مباشر ← إدارة المتجر ثم المستودع ===== */
+(function(){
+ if(typeof DEPT==="undefined"||!$("opaySel"))return;
+ function noMgr(){return DEPT&&K==="out"&&payM()==="تحويل"}
+ window.deptNoMgr=noMgr;
+ function ui(){var on=noMgr();["label[for=mgrName]","label[for=mgrEm]"].forEach(function(q){var e=document.querySelector(q);if(e)e.style.display=on?"none":""});
+  var mn=$("mgrNote");if(mn&&DEPT&&K==="out")mn.hidden=on;
+  var r=$("route");if(on&&r&&/مديرك المباشر/.test(r.innerHTML))r.innerHTML=r.innerHTML.replace(/<span[^>]*>مديرك المباشر<\/span> ← /,"");}
+ var _sr=showRoute;showRoute=function(){var x=_sr.apply(this,arguments);ui();return x};
+ if(typeof sum==="function"){var _sum=sum;sum=function(){var x=_sum.apply(this,arguments);ui();return x}}
+ $("opaySel").addEventListener("change",function(){setTimeout(ui,0)});
+ var _col=collect;collect=function(){var o=_col();if(noMgr()){o.mgr="إدارة المتجر";o.mgrEm=ME;o.noMgr=true}return o};
+ function fix(h,o){if(typeof h!=="string"||!o||!o.noMgr)return h;return h.replace(/وأرسلناه لمديرك المباشر للموافقة/g,"وأرسلناه لإدارة المتجر للموافقة").replace(/اعتماد المدير/g,"موافقة إدارة المتجر").replace(/مديرك المباشر/g,"إدارة المتجر")}
+ ["ackMail","buildMail","buildDoc"].forEach(function(k){if(typeof window[k]==="function"){var f=window[k];window[k]=function(o){var r=f.apply(this,arguments);return r&&typeof r.then==="function"?r.then(function(x){return fix(x,o)}):fix(r,o)}}});
+ var d=$("done");if(d)new MutationObserver(function(){if(!d.hidden&&LAST&&LAST.o&&LAST.o.noMgr){var t=$("doneTo");if(t)t.innerHTML=t.innerHTML.replace("انرسل طلبك لمديرك ","انرسل طلبك لـ")}}).observe(d,{attributes:true,attributeFilter:["hidden"]});
+ ui();
+})();
+</script>
 </body>
 </html>
