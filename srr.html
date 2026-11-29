@@ -514,7 +514,7 @@ function buildDoc(o,hp){
    "<table style='width:100%;border-collapse:collapse;margin-top:10px'><tr><td style='"+td+"color:"+G+";font-weight:bold;font-size:10px'>REASON / NOTES</td></tr><tr><td style='"+td+"height:40px' dir='auto'>"+esc(rnTxt(o)).replace(/\n/g,"<br>")+"</td></tr></table>"+
    "<div style='color:"+G+";font-weight:bold;font-size:10px;margin-top:16px'>APPROVAL / ACCEPTANCE</div>"+
    "<table style='width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed'><tr>"+signs.map(function(s){return sg(s[0],s[1])}).join("")+"</tr></table>"+
-   "<table style='width:100%;border-collapse:collapse;margin-top:10px'><tr><td style='font-size:9px;color:#555;vertical-align:bottom'>SV-"+d.pre+"-WH-M(2610)01</td><td style='width:120px;text-align:right'><img src='"+STAMP+"' width='110' height='110' style='width:110px;height:110px'></td></tr></table></div>"+(o.k==="in"&&GRNIMG?"<div style='page-break-before:always;width:720px;margin:0 auto;padding-top:8px'><div style='color:"+G+";font-weight:bold;font-size:12px;margin-bottom:8px'>SUPPLIER INVOICE / RECEIPT PHOTO – صورة فاتورة المورد</div>"+(GRNIMGS.length?GRNIMGS:[GRNIMG]).map(function(u,i){return (i?"<div style='page-break-before:always;padding-top:8px'></div>":"")+"<img src='"+u+"' style='max-width:720px;max-height:960px;border:1px solid #999;display:block;margin:0 auto 6px'>"}).join("")+"</div>":"");
+   "<table style='width:100%;border-collapse:collapse;margin-top:10px'><tr><td style='font-size:9px;color:#555;vertical-align:bottom'>SV-"+d.pre+"-WH-M(2610)01</td><td style='width:120px;text-align:right'><img src='"+STAMP+"' width='110' height='110' style='width:110px;height:110px'></td></tr></table></div>"+((o.k==="in"||o.paid)&&GRNIMG?"<div style='page-break-before:always;width:720px;margin:0 auto;padding-top:8px'><div style='color:"+G+";font-weight:bold;font-size:12px;margin-bottom:8px'>SUPPLIER INVOICE / RECEIPT PHOTO – صورة فاتورة المورد</div>"+(GRNIMGS.length?GRNIMGS:[GRNIMG]).map(function(u,i){return (i?"<div style='page-break-before:always;padding-top:8px'></div>":"")+"<img src='"+u+"' style='max-width:720px;max-height:960px;border:1px solid #999;display:block;margin:0 auto 6px'>"}).join("")+"</div>":"");
   return "<!DOCTYPE html><html><head><meta charset='utf-8'><title>SRRNOX</title></head><body style='margin:0;padding:16px'>"+ff(h)+"</body></html>";}
 function ackMail(o){var d=kd(o),LN="#dfe7e2",MU="#6b7a72";var rows="";o.S.forEach(function(s,k){var it=byCode[s[0]];rows+="<tr style='background:"+(k%2?"#f3f7f5":"#fff")+"'><td style='padding:7px 9px;border-bottom:1px solid "+LN+"'><b>"+esc(nm(it))+"</b><div style='font-size:12px;color:"+G+"'><span dir='ltr'>"+it[0]+"</span></div></td><td style='padding:7px 9px;border-bottom:1px solid "+LN+";text-align:center;font-weight:bold;color:"+G+"'>"+s[1]+"</td></tr>"});
  var st=function(n,t,on){return "<td style='padding:8px 4px;text-align:center;font-size:12px;color:"+(on?G:MU)+"'><div style='width:26px;height:26px;line-height:26px;border-radius:50%;margin:0 auto 4px;background:"+(on?G:"#e6ece8")+";color:"+(on?"#fff":MU)+";font-weight:bold'>"+n+"</div>"+t+"</td>"};
@@ -628,7 +628,7 @@ $("go").addEventListener("click",function(){
   var subj=d.ar+" SRRNOX – "+o.from+" ← "+o.to+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"");
   subj=d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"");if(o.k==="in"&&/^مرتجع من /.test(o.from||""))subj="🔄 تحويل من متجر "+String(o.from).replace("مرتجع من ","")+" إلى المستودع الرئيسي – SRRNOX";
   var HP="";headPng(d).then(function(hp){HP=hp;
-    var IC={out:"📦",move:"🔄",req:"🛍",in:"📥"};var teams=IC[o.k]+" "+d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+" – "+o.S.length+" أصناف"+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"")+(o.k==="req"?" – المستلم: "+o.rcv:" – مقدم الطلب: "+o.by)+(o.k==="in"&&GRNIMG?" – مرفق فاتورة المورد":"");
+    var IC={out:"📦",move:"🔄",req:"🛍",in:"📥"};var teams=IC[o.k]+" "+d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+" – "+o.S.length+" أصناف"+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"")+(o.k==="req"?" – المستلم: "+o.rcv:" – مقدم الطلب: "+o.by)+(o.k==="in"&&GRNIMG?" – مرفق فاتورة المورد":"")+(o.paid?" – مدفوع، مرفق فاتورة البيع":"");
     var body={teams:teams,prefix:d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:AP?withQuote(ackMail(o),o):buildMail(o),doc:withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
     if(!FLOW)return new Response(JSON.stringify({no:d.pre+"-2026-0001 (معاينة)"}),{status:200});
     return fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -1005,6 +1005,44 @@ function ntfBtn(key){return K==="out"&&!isSal()?"<button type='button' class='nt
     if(Q[c]){Q[c]=0;sum()}});
   var _sum=sum;sum=function(){_sum.apply(this,arguments);draw()};
   window.addEventListener("resize",draw);draw();
+})();
+</script>
+<script>
+/* ===== صرف مدفوع — فاتورة بيع ===== */
+(function(){
+ var sel=document.getElementById("opaySel");if(!sel)return;
+ var lab=document.createElement("label");lab.innerHTML='<input type="radio" name="opay" value="مدفوع">مدفوع – فاتورة بيع';sel.appendChild(lab);
+ var box=document.createElement("div");box.id="paidBox";box.hidden=true;
+ box.style.cssText="margin-top:8px;background:#EEF6F1;border:1px solid #BFDCCB;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px";
+ box.innerHTML='<div style="grid-column:1/-1;font-size:14px">🧾 <b>بيانات فاتورة البيع</b> — الطلب يروح لإدارة المتجر ثم المستودع (بدون المدير المباشر)</div>'+
+  '<label class="f" for="pdNo">رقم الفاتورة / Invoice no. *<input id="pdNo" dir="ltr"></label>'+
+  '<label class="f" for="pdDate">تاريخ الفاتورة / Date *<input id="pdDate" type="date"></label>'+
+  '<label class="f" for="pdTot">المبلغ شامل الضريبة / Total (SAR) *<input id="pdTot" dir="ltr" inputmode="decimal"></label>'+
+  '<label class="f" for="pdVat">الضريبة / VAT (SAR)<input id="pdVat" dir="ltr" inputmode="decimal"></label>'+
+  '<label class="f" for="pdM">طريقة الدفع / Method *<select id="pdM"><option value="">اختر</option><option>نقد</option><option>مدى / بطاقة</option><option>تحويل بنكي</option></select></label>'+
+  '<label class="f" for="pdCus">اسم العميل / Customer *<input id="pdCus"></label>'+
+  '<label class="f" for="pdCvat">الرقم الضريبي للعميل / Customer VAT<input id="pdCvat" dir="ltr"></label>'+
+  '<div id="pdFile" style="grid-column:1/-1"></div>';
+ document.getElementById("opayWrap").appendChild(box);
+ var g=document.querySelector("label[for=grnImg]"),home=g&&g.parentNode,nxt=g&&g.nextSibling,gTxt=g&&g.firstChild&&g.firstChild.nodeType===3?g.firstChild:null,gOld=gTxt?gTxt.nodeValue:"";
+ window.isPaid=function(){var e=document.querySelector("input[name=opay]:checked");return K==="out"&&!DEPT&&!!e&&e.value==="مدفوع"};
+ function clrFile(){var d=document.getElementById("grnDel");if(d)d.click()}
+ function place(){var on=isPaid();box.hidden=!on;if(!g)return;
+  if(on&&g.parentNode!==document.getElementById("pdFile")){clrFile();document.getElementById("pdFile").appendChild(g);if(gTxt)gTxt.nodeValue="صورة أو PDF لفاتورة البيع / Sales invoice *";}
+  else if(!on&&g.parentNode!==home){clrFile();home.insertBefore(g,nxt);if(gTxt)gTxt.nodeValue=gOld;}}
+ var _payM=payM;payM=function(){return isPaid()?"":_payM()};
+ var _isPR=isPR;isPR=function(){return isPaid()||_isPR()};
+ sel.addEventListener("change",function(){place();var on=isPaid();if(on){["opayNote","opayNoBox","bankBox"].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true})}if(typeof sum==="function")sum()});
+ var _sr=showRoute;showRoute=function(){var r=_sr.apply(this,arguments);place();return r};
+ function n(v){v=String(v||"").replace(/[,\s]/g,"");return v===""?NaN:+v}
+ function info(){return {no:$("pdNo").value.trim(),date:$("pdDate").value,tot:n($("pdTot").value),vat:n($("pdVat").value),m:$("pdM").value,cus:$("pdCus").value.trim(),cvat:$("pdCvat").value.trim()}}
+ function line(p){return "مدفوع – فاتورة بيع رقم "+p.no+" بتاريخ "+p.date+" – المبلغ "+fmt(p.tot)+" ريال شامل الضريبة"+(isNaN(p.vat)?"":" (الضريبة "+fmt(p.vat)+")")+" – "+p.m+" – العميل: "+p.cus+(p.cvat?" (ض: "+p.cvat+")":"")}
+ var _col=collect;collect=function(){var o=_col();if(isPaid()){o.paid=info();o.paidTxt=line(o.paid);o.notes=o.paidTxt+(o.notes?" | "+o.notes:"")}return o};
+ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("#go")||!isPaid())return;var m=$("msg"),p=info(),bad=null;
+  if(!p.no)bad=["اكتب رقم فاتورة البيع.","pdNo"];else if(!p.date)bad=["اختر تاريخ الفاتورة.","pdDate"];else if(!(p.tot>0))bad=["اكتب مبلغ الفاتورة شامل الضريبة.","pdTot"];else if(!p.m)bad=["اختر طريقة الدفع.","pdM"];else if(!p.cus)bad=["اكتب اسم العميل.","pdCus"];else if(!GRNIMG)bad=["ارفق صورة أو PDF فاتورة البيع.","grnImg"];
+  if(bad){e.stopImmediatePropagation();e.preventDefault();m.textContent=bad[0];var f=$(bad[1]);if(f)f.focus()}},true);
+ function fix(h,o){if(typeof h!=="string"||!o||!o.paid)return h;return h.replace(/وأرسلناه لمديرك للاعتماد\./g,"الطلب مدفوع بفاتورة بيع، وأرسلناه لإدارة المتجر للموافقة وبعدها للمستودع للصرف.").replace(/اعتماد المدير/g,"موافقة إدارة المتجر").replace(/SUPPLIER INVOICE \/ RECEIPT PHOTO – صورة فاتورة المورد/g,"SALES INVOICE – فاتورة البيع")}
+ ["buildMail","ackMail","buildDoc"].forEach(function(k){if(typeof window[k]==="function"){var f=window[k];window[k]=function(o){var r=f.apply(this,arguments);return r&&typeof r.then==="function"?r.then(function(x){return fix(x,o)}):fix(r,o)}}});
 })();
 </script>
 </body>
