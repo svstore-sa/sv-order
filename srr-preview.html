@@ -1319,5 +1319,19 @@ if(/[?&](wh=khalidiya\b|kh=)/i.test(location.search)){var khSt=document.createEl
   var m="⚠ زر الموافقة أو الرفض على إخراج المنتجات ما يشتغل إلا بعد إصدار البوليصة.</div>";var i=h.indexOf(m);if(i<0)return h;i+=m.length;return h.slice(0,i)+box(x)+h.slice(i)};
 })();
 </script>
+<script>
+/* ===== طلب الإدارة موقوف هنا (صار في تطبيق Power Apps) ===== */
+(function(){
+ var p=$("promo");if(p){p.hidden=true;p.style.setProperty("display","none","important")}
+ if(!/[?&]dept=1/.test(location.search))return;
+ DEPT=false;
+ var W=document.querySelector(".wrap[dir=rtl]");[].forEach.call(W.children,function(e){if(!e.classList.contains("band"))e.style.setProperty("display","none","important")});
+ var bar=document.querySelector(".bar");if(bar)bar.style.setProperty("display","none","important");
+ $("hTitle").textContent="طلب الإدارات";$("hSub").textContent="هذا النموذج موقوف";
+ var S=document.createElement("section");S.className="card";S.style.cssText="text-align:center;justify-items:center;gap:10px";
+ S.innerHTML="<div style='font-size:36px;line-height:1'>📋</div><b style='font-size:18px'>طلبات الإدارات انتقلت لتطبيق SV</b><p style='margin:0'>هذا النموذج ما عاد يُستخدم. اطلب من تطبيق طلبات الإدارات، ولو ما عندك الرابط تواصل مع إدارة المتجر على <span dir='ltr'>habdali@saudia.com</span>.</p>";
+ W.appendChild(S);
+})();
+</script>
 </body>
 </html>
