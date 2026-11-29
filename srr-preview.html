@@ -1303,5 +1303,21 @@ if(/[?&](wh=khalidiya\b|kh=)/i.test(location.search)){var khSt=document.createEl
  ui();
 })();
 </script>
+<script>
+/* ===== بيانات المستلم في إيميل المستودع لطلبات أرامكس (لو البوليصة ما طلعت يقدر يصدرها يدوي) ===== */
+(function(){
+ if(typeof buildMail!=="function")return;
+ var CITY={Riyadh:"الرياض",Jeddah:"جدة",Makkah:"مكة المكرمة",Madinah:"المدينة المنورة",Dammam:"الدمام",Khobar:"الخبر",Abha:"أبها",Taif:"الطائف",Tabuk:"تبوك",Qassim:"القصيم",Buraydah:"بريدة",Hail:"حائل",Jazan:"جازان",Najran:"نجران",AlUla:"العلا"};
+ function info(o){if(!o||o.k==="in")return null;
+  if(o.oship)return {n:o.oRcv,p:o.oTel,c:o.oCity,s:o.oSaddr,a:o.oAddr,k:o.oBoxes};
+  if(o.k==="req"&&/^توصيل/.test(o.dlv||""))return {n:o.rcv,p:o.rcvTel,c:o.city,s:o.saddr,a:o.addr,k:o.boxes};
+  return null}
+ function box(x){var td="padding:6px 10px;border-bottom:1px solid #d3dff0;font-size:14px",R=function(l,v){return v?"<tr><td style='"+td+";color:#4a5d78;width:36%'>"+l+"</td><td style='"+td+";color:#1b2a3d'><b>"+v+"</b></td></tr>":""},L=function(t){return "<span dir='ltr' style='unicode-bidi:embed'>"+esc(t)+"</span>"};
+  return "<div style='margin-top:12px;font-size:14px;font-weight:bold;color:#1f3a5f'>بيانات المستلم (لو البوليصة ما طلعت، أصدرها يدوي من موقع أرامكس بهذي البيانات):</div><table role='presentation' cellpadding='0' cellspacing='0' border='0' style='width:100%;margin-top:6px;background:#ffffff;border:1px solid #b8cce8'>"+
+   R("اسم المستلم",esc(x.n||""))+R("الجوال",x.p?L(x.p):"")+R("المدينة",x.c?esc((CITY[x.c]?CITY[x.c]+" – ":"")+x.c):"")+R("العنوان المختصر",x.s?L(x.s):"")+R("تفاصيل العنوان",esc(x.a||""))+R("عدد الكراتين",x.k?esc(String(x.k)):"")+R("حساب أرامكس",L("72730234"))+"</table>"}
+ var f=buildMail;buildMail=function(o){var h=f.apply(this,arguments),x=info(o);if(typeof h!=="string"||!x)return h;
+  var m="⚠ زر الموافقة أو الرفض على إخراج المنتجات ما يشتغل إلا بعد إصدار البوليصة.</div>";var i=h.indexOf(m);if(i<0)return h;i+=m.length;return h.slice(0,i)+box(x)+h.slice(i)};
+})();
+</script>
 </body>
 </html>
