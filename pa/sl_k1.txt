@@ -1,0 +1,73 @@
+- slK1Bg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =RGBA(0, 76, 42, 1)
+      BorderThickness: =1
+      DisplayMode: =DisplayMode.View
+      DisabledBorderColor: =RGBA(0, 76, 42, 1)
+      DisabledFill: =RGBA(0, 76, 42, 1)
+      Fill: =RGBA(0, 76, 42, 1)
+      Height: =72
+      HoverFill: =RGBA(0, 76, 42, 1)
+      PressedFill: =RGBA(0, 76, 42, 1)
+      RadiusBottomLeft: =14
+      RadiusBottomRight: =14
+      RadiusTopLeft: =14
+      RadiusTopRight: =14
+      Text: =""
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =(((Parent.Width - 240) - 40) / 5)
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 40) / 5) - 0 * 10
+      Y: =197
+- slK1T:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(185, 210, 194, 1)
+      Font: =Font.'Segoe UI'
+      Height: =18
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =9
+      Text: ="طلبات الشهر"
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =(((Parent.Width - 240) - 40) / 5) - 16
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 40) / 5) - 0 * 10 + 8
+      Y: =203
+- slK1V:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(255, 255, 255, 1)
+      Font: =Font.'Segoe UI'
+      Height: =28
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =17
+      Text: =Text(CountRows(colSlMon))
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =(((Parent.Width - 240) - 40) / 5) - 16
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 40) / 5) - 0 * 10 + 8
+      Y: =220
+      FontWeight: =FontWeight.Bold
+- slK1S:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Right
+      Color: =RGBA(185, 210, 194, 1)
+      Font: =Font.'Segoe UI'
+      Height: =16
+      PaddingBottom: =0
+      PaddingLeft: =4
+      PaddingRight: =4
+      PaddingTop: =0
+      Size: =8
+      Text: =slMon.Selected.t
+      Visible: =Coalesce(varSVTab, 1) = 14
+      Width: =(((Parent.Width - 240) - 40) / 5) - 16
+      X: =20 + (Parent.Width - 240) - (0 + 1) * (((Parent.Width - 240) - 40) / 5) - 0 * 10 + 8
+      Y: =248
