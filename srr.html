@@ -1145,6 +1145,91 @@ function ntfBtn(key){return K==="out"&&!isSal()?"<button type='button' class='nt
 })();
 </script>
 <script>
+/* ===== Damaged Goods Write-off: إتلاف بضاعة تالفة من متجر (DMG) ===== */
+(function(){
+ window.WO=false;
+ var kin=$("k-in"),ks=$("k-sort")||kin,kmv=$("k-move");if(!kin||!kmv)return;
+ var kb=document.createElement("button");kb.type="button";kb.className="type";kb.id="k-wo";kb.dataset.k="move";kb.dataset.wo="1";
+ kb.innerHTML="<b style='font-size:15px;white-space:nowrap'>Damaged Goods Write-off</b><span>Store → Write-off</span>";ks.parentNode.insertBefore(kb,ks.nextSibling);
+ var flow=document.querySelector(".flow[data-show=move]");
+ var box=document.createElement("div");box.className="grid";box.id="woBox";box.hidden=true;
+ box.innerHTML="<div id='woInfo' style='grid-column:1/-1;background:#FDF1EE;border:1px solid #E9B9AC;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7'>🗑 <b>إتلاف بضاعة تالفة:</b> اختر المتجر والأصناف التالفة واكتب الكمية، وأرفق صور التالف. الطلب يروح لإدارة المتجر للموافقة، وبعدها ينسجل الإتلاف في POSMena وينخصم من رصيد المتجر.</div>"+
+  "<label class='f' for='woReason'>Reason / سبب الإتلاف *<select id='woReason'><option value=''>اختر السبب…</option><option value='كسر / Broken'>كسر / Broken</option><option value='عيب مصنعي / Manufacturing defect'>عيب مصنعي / Manufacturing defect</option><option value='تلف أثناء العرض / Display damage'>تلف أثناء العرض / Display damage</option><option value='تلف أثناء الشحن / Shipping damage'>تلف أثناء الشحن / Shipping damage</option><option value='أخرى / Other'>أخرى / Other</option></select></label>"+
+  "<span id='woImgHome' style='display:contents'></span>";
+ flow.parentNode.insertBefore(box,flow.nextSibling);
+ var img=document.querySelector("label[for=grnImg]"),imgHome=document.createElement("span");imgHome.style.display="contents";img.parentNode.insertBefore(imgHome,img);
+ function txt(lab){return lab&&lab.firstChild&&lab.firstChild.nodeType===3?lab.firstChild:null}
+ var L={mv:txt(document.querySelector("label[for=mvFrom]")),by:txt(document.querySelector("label[for=by]")),img:txt(img)},OLD={};
+ for(var k in L)OLD[k]=L[k]?L[k].nodeValue:"";
+ var h2=document.querySelector("#frm h2"),h2Old=h2?h2.textContent:"";
+ var HIDE=["label[for=mvTo]",".flow[data-show=move] .arrow","label[for=mgrName]","label[for=mgrEm]","#mgrNote"];
+ var pri=$("pri-n")&&$("pri-n").closest(".f");
+ function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+ function ui(){var on=WO&&K==="move";box.hidden=!on;
+  HIDE.forEach(function(q){var e=document.querySelector(q);if(e)e.style.display=on?"none":""});if(pri)pri.style.display=on?"none":"";
+  if(on){if(img.parentNode!==box)$("woImgHome").after(img)}else if(img.previousSibling!==imgHome)imgHome.after(img);
+  if(L.mv)L.mv.nodeValue=on?"Store / المتجر *":OLD.mv;if(L.by)L.by.nodeValue=on?"اسم مقدم الطلب *":OLD.by;
+  if(L.img)L.img.nodeValue=on?"Photos / صور البضاعة التالفة * (حتى 10 صور)":OLD.img;img.style.gridColumn="1/-1";
+  if(h2)h2.textContent=on?"Write-off Details":h2Old;
+  kb.setAttribute("aria-pressed",on);if(on)kmv.setAttribute("aria-pressed","false");
+  var g=$("go");if(g&&!window._woBusy)g.textContent=on?"Submit Write-off":"إرسال الطلب";
+  if(on){$("hTitle").textContent="Damaged Goods Write-off";$("hSub").textContent="Store → Write-off · إتلاف بضاعة تالفة من متجر";
+   $("reqbyLab").textContent="Date / تاريخ الإتلاف *";if(!$("reqby").value)$("reqby").value=today();
+   var nl=$("notesLab");if(nl)nl.textContent="Details / تفاصيل (وش صار للبضاعة)";
+   $("route").innerHTML="مسار الطلب: <b>المتجر</b> ← <b>إدارة المتجر (موافقة)</b> ← <b>تسجيل الإتلاف في POSMena</b>";
+   $("stkNote").innerHTML="عمود «رصيد المتجر» = رصيد "+esc($("mvFrom").value)+" "+when($("mvFrom").value)+". الكمية التالفة ما تزيد عن رصيد المتجر.";
+   var a=document.querySelector("#list .prow.head .a");if(a)a.textContent="رصيد المتجر";}}
+ document.querySelectorAll(".type").forEach(function(b){if(b!==kb)b.addEventListener("click",function(){WO=false;setTimeout(ui,0)})});
+ kb.addEventListener("click",function(){kmv.click();WO=true;ui();setTimeout(ui,0)});
+ var _sr=showRoute;showRoute=function(){var r=_sr.apply(this,arguments);ui();setTimeout(ui,0);return r};
+ function cols(){if(WO&&K==="move"){var a=document.querySelectorAll("#list .prow.head .a");a.forEach(function(x){x.textContent="رصيد المتجر"});document.querySelectorAll("#list .prow.head span:last-child").forEach(function(x){x.textContent="التالفة"});document.querySelectorAll("#list .prow .b").forEach(function(x){x.textContent=""})}}
+ var _rd=render;render=function(){var r=_rd.apply(this,arguments);cols();return r};
+ ["change","input","click"].forEach(function(ev){document.addEventListener(ev,function(){if(WO)setTimeout(function(){ui();cols()},0)})});
+ function v(id){var e=$(id);return e?String(e.value||"").trim():""}
+ function mailHtml(o){var G="#9A3324",td="padding:8px 12px;border-bottom:1px solid #ecdcd7;font-size:14px",R=function(a,b){return b?"<tr><td style='"+td+";color:#7a6a66;width:38%'>"+a+"</td><td style='"+td+"'><b>"+esc(b)+"</b></td></tr>":""};
+  var rows=o.S.map(function(s){var i=byCode[s[0]];return "<tr><td style='"+td+"' dir='ltr'>"+i[0]+"</td><td style='"+td+"'>"+esc(nm(i))+"</td><td style='"+td+";text-align:center'><b>"+s[1]+"</b></td><td style='"+td+";text-align:center'>"+(o.A[s[0]]||0)+"</td><td style='"+td+";text-align:center'>"+(i[6]>0?fmt(i[6]*s[1]):"—")+"</td></tr>"}).join("");
+  return "<div dir='rtl' style='font-family:Arial,Tahoma,sans-serif;background:#f7f3f2;padding:16px'><table role='presentation' cellpadding='0' cellspacing='0' border='0' style='max-width:680px;width:100%;margin:0 auto;background:#fff;border:1px solid #ecdcd7'>"+
+  "<tr><td style='background:"+G+";color:#fff;padding:16px 20px'><div style='font-size:13px;opacity:.85'>SV STORE · Damaged Goods Write-off</div><div style='font-size:20px;font-weight:bold;margin-top:4px'>🗑 طلب إتلاف بضاعة تالفة – SRRNOX</div></td></tr>"+
+  "<tr><td style='padding:16px 20px 6px;font-size:15px;line-height:1.7'>السلام عليكم،<br>وصل طلب إتلاف بضاعة تالفة من <b>"+esc(o.from)+"</b>، <b>بانتظار موافقة إدارة المتجر</b>. بعد الموافقة ينسجل الإتلاف في POSMena وينخصم من رصيد المتجر. صور التالف في ملف PDF المرفق.</td></tr>"+
+  "<tr><td style='padding:6px 20px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border:1px solid #ecdcd7'>"+R("رقم الطلب","SRRNOX")+R("المتجر",o.from)+R("تاريخ الإتلاف",o.rb)+R("سبب الإتلاف",o.reason)+R("التفاصيل",o.notes)+R("مقدم الطلب",o.by+(o.payroll?" ("+o.payroll+")":""))+R("الإيميل",o.em)+R("عدد الأصناف / القطع",o.S.length+" / "+o.tq)+R("قيمة البيع",fmt(o.tv)+" ريال")+R("الصور",o.np+" صورة في PDF المرفق")+"</table></td></tr>"+
+  "<tr><td style='padding:10px 20px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border:1px solid #ecdcd7'><tr style='background:#f7f3f2'><td style='"+td+"'><b>الباركود</b></td><td style='"+td+"'><b>الصنف</b></td><td style='"+td+";text-align:center'><b>التالفة</b></td><td style='"+td+";text-align:center'><b>رصيد المتجر</b></td><td style='"+td+";text-align:center'><b>قيمة البيع</b></td></tr>"+rows+"</table></td></tr>"+
+  "<tr><td style='background:#f7f3f2;padding:10px 20px;font-size:11px;color:#6b5b57;border-top:1px solid #ecdcd7'>SV STORE – إشعار تلقائي من نظام حركة المخزون · لا ترد على هذا الإيميل.</td></tr></table></div>"}
+ function docHtml(o){var G="#9A3324",c="border:1px solid #999;padding:6px 8px",R=function(a,b){return "<tr><td style='"+c+";width:34%;background:#f7f3f2'>"+a+"</td><td style='"+c+"'>"+esc(b||"—")+"</td></tr>"};
+  var rows=o.S.map(function(s,n){var i=byCode[s[0]];return "<tr><td style='"+c+";text-align:center'>"+(n+1)+"</td><td style='"+c+"' dir='ltr'>"+i[0]+"</td><td style='"+c+"'>"+esc(nm(i))+"</td><td style='"+c+";text-align:center'><b>"+s[1]+"</b></td><td style='"+c+";text-align:center'>"+(i[6]>0?fmt(i[6]):"—")+"</td><td style='"+c+";text-align:center'>"+(i[6]>0?fmt(i[6]*s[1]):"—")+"</td></tr>"}).join("");
+  return "<div dir='rtl' style='font-family:Arial,sans-serif;width:720px;margin:0 auto'><div style='background:"+G+";color:#fff;padding:12px 16px;font-size:18px;font-weight:bold'>DAMAGED GOODS WRITE-OFF – إتلاف بضاعة تالفة · SRRNOX</div><table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:13px'>"+R("المتجر / Store",o.from)+R("تاريخ الإتلاف / Date",o.rb)+R("السبب / Reason",o.reason)+R("التفاصيل / Details",o.notes)+R("مقدم الطلب / Requested by",o.by+(o.payroll?" ("+o.payroll+")":""))+R("الإيميل / Email",o.em)+"</table>"+
+  "<table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:12px'><tr style='background:#f7f3f2'><th style='"+c+"'>#</th><th style='"+c+"'>Barcode</th><th style='"+c+"'>Item</th><th style='"+c+"'>Damaged Qty</th><th style='"+c+"'>Unit Price</th><th style='"+c+"'>Total</th></tr>"+rows+"<tr><td colspan='3' style='"+c+";text-align:left'><b>Total</b></td><td style='"+c+";text-align:center'><b>"+o.tq+"</b></td><td style='"+c+"'></td><td style='"+c+";text-align:center'><b>"+fmt(o.tv)+"</b></td></tr></table>"+
+  "<table style='width:100%;border-collapse:collapse;margin-top:18px;font-size:12px'><tr><td style='"+c+";height:50px;width:50%'>مقدم الطلب / Requested by: "+esc(o.by)+"</td><td style='"+c+"'>موافقة إدارة المتجر / Store management approval:</td></tr></table></div>"+
+  (GRNIMGS.length?GRNIMGS:GRNIMG?[GRNIMG]:[]).map(function(u,n){return "<div style='page-break-before:always;width:720px;margin:0 auto'><div style='color:"+G+";font-weight:bold;font-size:12px;margin-bottom:8px'>DAMAGED GOODS PHOTO "+(n+1)+" – صورة التالف</div><img src='"+u+"' style='max-width:720px;max-height:960px;border:1px solid #ccc;display:block;margin:0 auto'></div>"}).join("")}
+ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("#go")||!(WO&&K==="move"))return;e.stopImmediatePropagation();e.preventDefault();
+  if(window._woBusy)return;var m=$("msg"),btn=$("go");m.textContent="";
+  var S=sel(),A={};S.forEach(function(s){A[s[0]]=sq($("mvFrom").value,byCode[s[0]])});
+  var rbv=v("reqby"),o={from:$("mvFrom").value,S:S,A:A,tq:S.reduce(function(a,x){return a+x[1]},0),tv:S.reduce(function(a,x){return a+x[1]*(byCode[x[0]][6]||0)},0),rbv:rbv,rb:rbv?d8(new Date(rbv+"T12:00:00")):"",reason:v("woReason"),by:v("by"),payroll:v("payroll"),tel:v("tel"),loc:v("loc"),em:v("em"),cc:v("ccEm").split(/[\s,;،]+/).filter(Boolean),notes:v("notes"),np:(GRNIMGS.length||(GRNIMG?1:0))};
+  if(!o.from){m.textContent="اختر المتجر.";$("mvFrom").focus();return}
+  if(!rbv){m.textContent="اختر تاريخ الإتلاف.";$("reqby").focus();return}
+  if(!o.reason){m.textContent="اختر سبب الإتلاف.";$("woReason").focus();return}
+  if(/^أخرى/.test(o.reason)&&o.notes.length<3){m.textContent="اكتب تفاصيل السبب.";$("notes").focus();return}
+  if(!o.by){m.textContent="اكتب اسم مقدم الطلب.";$("by").focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.em)){m.textContent="اكتب بريدك الإلكتروني صحيح.";$("em").focus();return}
+  if(o.cc.some(function(x){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)})){m.textContent="إيميل «نسخة إلى» غير صحيح.";$("ccEm").focus();return}
+  if(!S.length){m.textContent="اختر الأصناف التالفة واكتب الكمية.";return}
+  var over=S.filter(function(s){return s[1]>(A[s[0]]||0)});if(over.length){m.textContent="الكمية التالفة أكثر من رصيد المتجر في: "+over.map(function(s){return nm(byCode[s[0]])}).join("، ");return}
+  if(!o.np){m.textContent="أرفق صورة واحدة على الأقل للبضاعة التالفة.";$("grnImg").focus();return}
+  if(o.np>10){m.textContent="الحد 10 صور. احذف بعض الصور.";return}
+  window._woBusy=true;btn.disabled=true;btn.textContent="جاري الإرسال…";
+  var item={ReqType:"WriteOff",FromLoc:o.from,ToLoc:"Damaged Goods Write-off",ReqDate:iso(new Date()),RequiredBy:rbv+"T09:00:00Z",Priority:"Normal",StoreType:"Store",StoreName:o.from+" → إتلاف",RequestedBy:o.by+(o.payroll?" ("+o.payroll+")":""),Location:o.loc,Contact:o.tel,Notes:"إتلاف – "+o.reason+(o.notes?" | "+o.notes:""),Reason:o.reason,SStatus:"بانتظار موافقة إدارة المتجر",Yr:new Date().getFullYear(),ReqEmail:o.em,TotalAmt:Math.round(o.tv*100)/100,Deducted:false};
+  var lines=S.map(function(s){var i=byCode[s[0]];return {ItemCode:i[0],ItemDesc:i[1]+(i[3]?" - "+i[3]:""),UOM:"EA",ReqQty:s[1],AvailQty:A[s[0]],Category:SEC[i[5]]||"",UnitPrice:i[6],LineTotal:Math.round(i[6]*s[1]*100)/100}});
+  var seen={},to=[ME,o.em].concat(o.cc).filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";");
+  var body={teams:"🗑 Damaged Goods Write-off SRRNOX – "+o.from+" – "+S.length+" أصناف / "+o.tq+" قطعة – "+o.reason+" – مقدم الطلب: "+o.by,prefix:"DMG",to:to,cc:o.cc.join(";"),subject:"🗑 Damaged Goods Write-off – SRRNOX – "+o.from,mail:mailHtml(o),doc:docHtml(o),item:item,lines:lines};
+  (FLOW?fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}):Promise.resolve(new Response(JSON.stringify({no:"DMG-2026-0001 (معاينة)"}),{status:200})))
+  .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json().catch(function(){return {}})}).then(function(j){var no=j&&j.no?j.no:"(وصل الطلب)";
+   $("doneNo").textContent=no;$("doneTo").innerHTML="انرسل طلب الإتلاف لإدارة المتجر ("+esc(ME)+") للموافقة، ونسخة لك على "+esc(o.em)+". بعد الموافقة ينسجل الإتلاف في POSMena وينخصم من رصيد "+esc(o.from)+".";
+   var dp=$("dlPdf");if(dp)dp.hidden=true;$("frm").hidden=true;var bar=document.querySelector(".bar");if(bar)bar.hidden=true;$("done").hidden=false;$("done").scrollIntoView({behavior:"smooth",block:"start"});
+  }).catch(function(e){m.textContent="ما وصل الطلب ("+e.message+"). تأكد من الاتصال وجرّب مرة ثانية."}).finally(function(){window._woBusy=false;btn.disabled=false;btn.textContent="Submit Write-off"});
+ },true);
+ if(/[?&]wo=1/.test(location.search))setTimeout(function(){kb.click()},0);
+})();
+</script>
+<script>
 /* ===== نسخة إلى: خانة لكل إيميل + إضافة سريعة محفوظة في متصفح الشخص ===== */
 (function(){
  var src=$("ccEm");if(!src)return;var lab=src.closest("label");if(!lab)return;
