@@ -385,7 +385,7 @@ function render(){var f=$("q").value.trim().toLowerCase(),onlyAv=$("avOnly").che
     if(!S.m[k]){S.m[k]=[];S.g.push(S.m[k])}S.m[k].push(i)});
   secs.forEach(function(s){var S=bySec[s],nItems=0,nSel=0;S.g.forEach(function(g){g.forEach(function(i){nItems++;if(Q[i[0]])nSel++})});
     var op=!!f||!!OPEN[s];
-    h+="<div class='sec'><button type='button' class='sech' data-sec='"+s+"' aria-expanded='"+op+"'><span class='car'>"+(op?"▾":"◂")+"</span><b>"+esc(s===5&&K!=="in"?"قريبًا · SV Collection II":SEC[s])+"</b><span class='cnt'>"+S.g.length+" منتج"+(nSel?" · <em>"+nSel+" مختار</em>":"")+"</span></button>";
+    h+="<div class='sec'><button type='button' class='sech' data-sec='"+s+"' aria-expanded='"+op+"'><span class='car'>"+(op?"▾":"◂")+"</span><b>"+esc(s===5?"قريبًا · SV Collection II":SEC[s])+"</b><span class='cnt'>"+S.g.length+" منتج"+(nSel?" · <em>"+nSel+" مختار</em>":"")+"</span></button>";
     if(op){h+="<div class='prow head"+nb+"'><span>المنتج</span><span class='p'>السعر</span><span class='a'>"+labA()+"</span><span class='b'>"+labB()+"</span><span style='text-align:center'>"+(K==="in"?"الواردة":"المطلوبة")+"</span></div>";
       var lc=-1;S.g.map(function(g,ix){return [catOf(g[0][1],g[0][2]),ix,g]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).forEach(function(t){var g=t[2];if(t[0]!==lc){lc=t[0];h+="<div class='csub'>"+CATN[lc]+"</div>"}var i=g[0],img=IM[i[0]]||(g.find(function(x){return IM[x[0]]})||[])[0]&&IM[g.find(function(x){return IM[x[0]]})[0]];
         var icd=IM[i[0]]?i[0]:((g.find(function(x){return IM[x[0]]})||[])[0]||""),name=i[2],thumb=img?"<img class='th' data-c='"+icd+"' src='"+img+"' alt='' loading='lazy'>":"<span class='th'></span>";
