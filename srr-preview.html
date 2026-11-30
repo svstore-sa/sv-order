@@ -97,6 +97,7 @@ button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--bran
 button.pri{background:var(--brand);color:var(--brand-ink)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .tbl{overflow-x:auto}
+.sech.soonh{position:relative;background:linear-gradient(90deg,#FFF3D6,#FBE3A8);border-color:#E8C46A}.sech.soonh b{color:#7A4E00}.sech.soonh .soonbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:800;color:#B36B00;letter-spacing:.5px;pointer-events:none}@media(max-width:560px){.sech.soonh .soonbig{font-size:18px}}
 .soon{display:inline-block;justify-self:center;background:#FFF3D6;color:#8A5A00;border:1px solid #E8C46A;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;white-space:nowrap}.prow.soonrow{opacity:.9}
 table.lines{width:100%;border-collapse:collapse;min-width:560px}
 table.lines th{background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:600;padding:7px 8px;text-align:right}
@@ -385,7 +386,7 @@ function render(){var f=$("q").value.trim().toLowerCase(),onlyAv=$("avOnly").che
     if(!S.m[k]){S.m[k]=[];S.g.push(S.m[k])}S.m[k].push(i)});
   secs.forEach(function(s){var S=bySec[s],nItems=0,nSel=0;S.g.forEach(function(g){g.forEach(function(i){nItems++;if(Q[i[0]])nSel++})});
     var op=!!f||!!OPEN[s];
-    h+="<div class='sec'><button type='button' class='sech' data-sec='"+s+"' aria-expanded='"+op+"'><span class='car'>"+(op?"▾":"◂")+"</span><b>"+esc(s===5?"قريبًا · SV Collection II":SEC[s])+"</b><span class='cnt'>"+S.g.length+" منتج"+(nSel?" · <em>"+nSel+" مختار</em>":"")+"</span></button>";
+    h+="<div class='sec'><button type='button' class='sech"+(s===5?" soonh":"")+"' data-sec='"+s+"' aria-expanded='"+op+"'><span class='car'>"+(op?"▾":"◂")+"</span><b>"+esc(s===5?"SV Collection II":SEC[s])+"</b>"+(s===5?"<span class='soonbig'>قريبًا</span>":"")+"<span class='cnt'>"+S.g.length+" منتج"+(nSel?" · <em>"+nSel+" مختار</em>":"")+"</span></button>";
     if(op){h+="<div class='prow head"+nb+"'><span>المنتج</span><span class='p'>السعر</span><span class='a'>"+labA()+"</span><span class='b'>"+labB()+"</span><span style='text-align:center'>"+(K==="in"?"الواردة":"المطلوبة")+"</span></div>";
       var lc=-1;S.g.map(function(g,ix){return [catOf(g[0][1],g[0][2]),ix,g]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).forEach(function(t){var g=t[2];if(t[0]!==lc){lc=t[0];h+="<div class='csub'>"+CATN[lc]+"</div>"}var i=g[0],img=IM[i[0]]||(g.find(function(x){return IM[x[0]]})||[])[0]&&IM[g.find(function(x){return IM[x[0]]})[0]];
         var icd=IM[i[0]]?i[0]:((g.find(function(x){return IM[x[0]]})||[])[0]||""),name=i[2],thumb=img?"<img class='th' data-c='"+icd+"' src='"+img+"' alt='' loading='lazy'>":"<span class='th'></span>";
