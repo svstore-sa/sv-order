@@ -204,7 +204,7 @@ img.th{cursor:zoom-in}#zoomBox{position:fixed;z-index:9999;display:none;backgrou
         <label class="f" for="sup">اسم المورد / Supplier<input id="sup"></label>
         <label class="f" for="po">رقم أمر الشراء / PO no.<input id="po" dir="ltr"></label>
         <label class="f" for="inv">رقم الفاتورة أو البوليصة / Invoice no.<input id="inv" dir="ltr"></label>
-        <label class="f" for="grnImg" style="grid-column:1/-1">صورة أو ملف PDF لفاتورة المورد أو سند الاستلام / Invoice photo or PDF (اختياري)<input id="grnImg" type="file" accept="image/*,application/pdf,.pdf"><span id="grnPrev" style="display:none;align-items:center;gap:10px;margin-top:6px"><img id="grnTh" alt="" style="height:64px;border:1px solid #ccc;border-radius:6px"><span id="grnInfo" style="font-size:13px;color:#5b6b62"></span><button type="button" id="grnDel" style="padding:4px 10px">حذف المرفق</button></span></label>
+        <label class="f" for="grnImg" style="grid-column:1/-1">صورة أو ملف PDF لفاتورة المورد أو سند الاستلام / Invoice photo or PDF (اختياري)<input id="grnImg" type="file" accept="image/*,application/pdf,.pdf,.xlsx,.xls,.csv"><span id="grnPrev" style="display:none;align-items:center;gap:10px;margin-top:6px"><img id="grnTh" alt="" style="height:64px;border:1px solid #ccc;border-radius:6px"><span id="grnInfo" style="font-size:13px;color:#5b6b62"></span><button type="button" id="grnDel" style="padding:4px 10px">حذف المرفق</button></span></label>
       </div>
       <div class="grid" data-show="req">
         <label class="f" for="rqStore">المتجر المطلوب منه / Store<select id="rqStore"></select></label>
@@ -713,7 +713,7 @@ function quotePdf(o,no,b){if(b.disabled)return;var t=b.textContent;b.disabled=tr
 $("dlQuote").addEventListener("click",function(){if(!LAST||!LAST.o.pay)return;quotePdf(LAST.o,LAST.no,this)});
 (function(){var f=document.getElementById("grnImg");if(!f)return;
  f.multiple=true;var MAXP=12,FILES=[];
- var lab=document.querySelector("label[for=grnImg]");if(lab&&lab.firstChild&&lab.firstChild.nodeType===3)lab.firstChild.nodeValue=lab.firstChild.nodeValue.replace("صورة أو ملف PDF","صور أو ملفات PDF").replace("Invoice photo or PDF","Invoice photos or PDFs")+" — تقدر تختار أكثر من ملف / you can add several files ";
+ var lab=document.querySelector("label[for=grnImg]");if(lab&&lab.firstChild&&lab.firstChild.nodeType===3)lab.firstChild.nodeValue=lab.firstChild.nodeValue.replace("صورة أو ملف PDF","صور أو ملفات PDF أو إكسل").replace("Invoice photo or PDF","Invoice photos, PDFs or Excel")+" — تقدر تختار أكثر من ملف / you can add several files ";
  var pv=document.getElementById("grnPrev");pv.style.flexWrap="wrap";pv.style.alignItems="flex-start";var th=document.getElementById("grnTh");th.style.display="none";
  var list=document.createElement("span");list.id="grnList";list.style.cssText="display:flex;flex-wrap:wrap;gap:8px;width:100%";pv.insertBefore(list,pv.firstChild);
  document.getElementById("grnDel").textContent="حذف كل المرفقات";
@@ -730,6 +730,18 @@ $("dlQuote").addEventListener("click",function(){if(!LAST||!LAST.o.pay)return;qu
  document.getElementById("grnDel").addEventListener("click",clr);
  function canv(src,w,h){var M=1400,s=Math.min(1,M/Math.max(w,h));var c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);var cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.75)}
  function readOne(x){var it={name:x.name||"ملف",pages:[],loading:true,pdf:/pdf$/i.test(x.type)||/\.pdf$/i.test(x.name||"")};FILES.push(it);sync();
+  if(/\.(xlsx|xls|csv)$/i.test(x.name||"")){it.pdf=true;
+   var L=Promise.all([window.XLSX?0:loadJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"),window.html2canvas?0:loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js")]);
+   return L.then(function(){return x.arrayBuffer()}).then(function(buf){var wb=window.XLSX.read(buf,{type:"array"});var sh=wb.Sheets[wb.SheetNames[0]];
+     var rows=window.XLSX.utils.sheet_to_json(sh,{header:1,raw:false,defval:""}).filter(function(r){return r.some(function(c){return String(c).trim()!==""})});
+     if(!rows.length)throw 0;var nc=Math.min(14,Math.max.apply(null,rows.map(function(r){return r.length})));var head=rows[0],body=rows.slice(1),PER=35,pages=[];
+     for(var i=0;i<Math.max(1,body.length)&&pages.length<6;i+=PER)pages.push(body.slice(i,i+PER));
+     var esc=function(t){return String(t).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};
+     var p=Promise.resolve();pages.forEach(function(pg,k){p=p.then(function(){var box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0;width:1000px;background:#fff;padding:14px;font:12px Arial,sans-serif;color:#111";
+       var tr=function(r,th){var h="";for(var c=0;c<nc;c++)h+="<"+(th?"th":"td")+" style='border:1px solid #999;padding:3px 5px;"+(th?"background:#0B5A2E;color:#fff;":"")+"'>"+esc(r[c]==null?"":r[c])+"</"+(th?"th":"td")+">";return "<tr>"+h+"</tr>"};
+       box.innerHTML="<div style='font-weight:bold;color:#0B5A2E;margin-bottom:6px'>"+esc(it.name)+" — "+esc(wb.SheetNames[0])+(pages.length>1?" ("+(k+1)+"/"+pages.length+")":"")+"</div><table dir='auto' style='border-collapse:collapse;width:100%'>"+tr(head,1)+pg.map(function(r){return tr(r,0)}).join("")+"</table>"+(k==pages.length-1&&body.length>PER*6?"<div style='margin-top:6px;color:#b3261e'>أول "+PER*6+" سطر بس من "+body.length+"</div>":"");
+       document.body.appendChild(box);return window.html2canvas(box,{scale:1.5,backgroundColor:"#ffffff"}).then(function(c){document.body.removeChild(box);it.pages.push(c.toDataURL("image/jpeg",0.8))})})});
+     return p}).then(function(){it.loading=false;sync()}).catch(function(){FILES.splice(FILES.indexOf(it),1);sync();alert("ما قدرنا نقرأ ملف الإكسل: "+it.name)})}
   if(it.pdf){var lib=window.pdfjsLib?Promise.resolve():loadJs("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
    return lib.then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return x.arrayBuffer()}).then(function(buf){return window.pdfjsLib.getDocument({data:buf}).promise}).then(function(pdf){
      var N=Math.min(pdf.numPages,6),p=Promise.resolve();
