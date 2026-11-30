@@ -379,9 +379,9 @@ function catOf(en,ar){var e=(" "+(en||"")+" ").toLowerCase(),a=ar||"";
 var OPEN={};
 function grpKey(i){return i[5]+"|"+i[1]}
 function render(){var f=$("q").value.trim().toLowerCase(),onlyAv=$("avOnly").checked&&K!=="in",h="",nb=hasB()?"":" nob";
-  var secs=[],bySec={};
+  var secs=[],bySec={},hasAv={};if(onlyAv)ITEMS.forEach(function(i){if(avA(i)>0)hasAv[i[5]]=1});
   ITEMS.forEach(function(i){if(DEPT&&K==="out"&&catOf(i[1],i[2])===10)return;if(f&&(i[0]+" "+i[1]+" "+i[2]).toLowerCase().indexOf(f)<0)return;
-    if(onlyAv&&!(avA(i)>0)&&!Q[i[0]]&&i[5]!==5)return;
+    if(onlyAv&&hasAv[i[5]]&&!(avA(i)>0)&&!Q[i[0]]&&i[5]!==5)return;
     var s=i[5];if(!bySec[s]){bySec[s]={g:[],m:{}};secs.push(s)}var S=bySec[s],k=grpKey(i);
     if(!S.m[k]){S.m[k]=[];S.g.push(S.m[k])}S.m[k].push(i)});
   secs.forEach(function(s){var S=bySec[s],nItems=0,nSel=0;S.g.forEach(function(g){g.forEach(function(i){nItems++;if(Q[i[0]])nSel++})});
