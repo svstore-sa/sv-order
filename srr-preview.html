@@ -423,7 +423,7 @@ $("cam").addEventListener("click",function(){var m=$("scanmsg"),v=$("vid");
     (function loop(){if(!stream)return;det.detect(v).then(function(r){if(r.length){var c=r[0].rawValue,now=Date.now();if(c!==lastC||now-lastT>1500){lastC=c;lastT=now;addCode(c)}}}).catch(function(){}).finally(function(){setTimeout(loop,250)})})();
   }).catch(function(){m.className="scanmsg bad";m.textContent="ما قدرت أفتح الكاميرا. استخدم جهاز الباركود أو اكتب الرقم."});});
 var WH="svstore-warehouse@saudia.com",ME="habdali@saudia.com";
-function routeOf(){if(K==="req"&&$("rqStore")&&$("rqStore").value==="SV JEDDAH")return {to:"msblzahrani@saudia.com",cc:ME};return K==="move"||K==="req"||isSal()?{to:ME,cc:""}:{to:WH,cc:ME}}
+function routeOf(){if(K==="req"&&$("rqStore")&&$("rqStore").value==="SV JEDDAH")return {to:"msblzahrani@saudia.com",cc:ME};if(K==="move"&&($("mvFrom").value==="Main Warehouse (WH-M)"||$("mvTo").value==="Main Warehouse (WH-M)"))return {to:WH,cc:ME};return K==="move"||K==="req"||isSal()?{to:ME,cc:""}:{to:WH,cc:ME}}
 var KT={out:["طلب صرف من المستودع – Stock Issue Request","المستودع الرئيسي ← متجر أو إدارة"],move:["طلب تحويل بين المتاجر – Store Transfer Request","من متجر إلى متجر ثاني"],in:["إشعار توريد إلى المستودع – Goods Receipt Note","مورد أو مرتجع ← المستودع الرئيسي"],req:["طلب أصناف من متجر – Store Issue Request","من متجر إلى إدارة أو جهة داخلية"]};
 function showRoute(){var v=src(),r=routeOf();$("snameBox").hidden=!(K==="out"&&v==="Other");
   document.querySelectorAll(".type").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k===K)});
