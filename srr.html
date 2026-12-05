@@ -403,7 +403,7 @@ function soonMark(){if(K==="in")return;ITEMS.forEach(function(i){if(i[5]===5&&Q[
  sec.querySelectorAll(".prow:not(.head)").forEach(function(r){r.classList.add("soonrow");var a=r.querySelector(".a");if(a){a.textContent="—";a.classList.remove("no")}var bb=r.querySelector(".b");if(bb)bb.textContent="";
   var sz=r.querySelector(".sizes");if(sz)sz.remove();var g=r.querySelector(".gsum");if(g)g.innerHTML=SOON;var x=r.querySelector(":scope > input[data-q], :scope > .ntfIn");if(x)x.outerHTML=SOON})}
 function sum(){var s=sel();$("tvBox").hidden=!(K==="req"||isPR());["mgrName","mgrEm"].forEach(function(i){var l=document.querySelector("label[for="+i+"]");if(l)l.style.display=(isPR()&&!DEPT)?"none":""});$("tv").textContent=fmt(s.reduce(function(a,x){return a+x[1]*byCode[x[0]][6]},0));$("cnt").textContent=s.length;$("tq").textContent=s.reduce(function(a,x){return a+x[1]},0);$("go").disabled=!s.length;}
-$("list").addEventListener("input",function(e){var c=e.target.getAttribute("data-q");if(!c)return;var v=parseInt(e.target.value,10);if(v>0)Q[c]=v;else delete Q[c];var r=$("r-"+c);if(r){if(r.classList.contains("sz"))r.classList.toggle("on",!!Q[c]);else r.className="prow"+(Q[c]?" on":"")+(hasB()?"":" nob")}
+$("list").addEventListener("input",function(e){var c=e.target.getAttribute("data-q");if(!c)return;var v=parseInt(e.target.value,10);if(K!=="in"&&v>0&&byCode[c]){var mx=Math.max(0,+avA(byCode[c])||0);if(v>mx){v=mx;e.target.value=mx||"";$("msg").textContent="المتوفر من «"+nm(byCode[c])+"» "+mx+" بس – ما يصير تطلب أكثر من المتوفر."}}if(v>0)Q[c]=v;else delete Q[c];var r=$("r-"+c);if(r){if(r.classList.contains("sz"))r.classList.toggle("on",!!Q[c]);else r.className="prow"+(Q[c]?" on":"")+(hasB()?"":" nob")}
   var gp=e.target.closest(".grp");if(gp){var t=0;gp.querySelectorAll("input[data-q]").forEach(function(x){t+=Q[x.getAttribute("data-q")]||0});var gs=gp.querySelector(".gsum");if(!gs.querySelector(".ntf"))gs.textContent=t||"";gp.classList.toggle("on",t>0)}sum();});
 $("list").addEventListener("click",function(e){var b=e.target.closest(".sech");if(!b)return;var s=b.getAttribute("data-sec");OPEN[s]=!OPEN[s];render();});
 $("q").addEventListener("input",render);$("avOnly").addEventListener("change",render);
@@ -411,7 +411,7 @@ $("openAll").addEventListener("click",function(){var all=Object.keys(SEC).every(
 function norm(c){return String(c||"").replace(/[^0-9A-Za-z]/g,"")}
 function addCode(raw){var c=norm(raw),m=$("scanmsg");if(!c)return;var i=byCode[c];
   if(!i){m.className="scanmsg bad";m.textContent="الباركود "+c+" غير موجود في الكتالوج";return}if(isSoon(i)){m.className="scanmsg bad";m.textContent=nm(i)+" — قريبًا، ما يمديك تطلبه الحين";return}
-  Q[c]=(Q[c]||0)+1;m.className="scanmsg";m.textContent="✓ "+nm(i)+" — الكمية "+Q[c];
+  if(K!=="in"&&(Q[c]||0)+1>Math.max(0,+avA(i)||0)){m.className="scanmsg bad";m.textContent=nm(i)+" — المتوفر "+Math.max(0,+avA(i)||0)+" بس، ما يصير تطلب أكثر";return}Q[c]=(Q[c]||0)+1;m.className="scanmsg";m.textContent="✓ "+nm(i)+" — الكمية "+Q[c];
   OPEN[i[5]]=true;$("q").value="";render();sum();var r=$("r-"+c);if(r)r.scrollIntoView({block:"center"});}
 $("scan").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addCode(this.value);this.value="";}});
 var stream=null;
@@ -620,6 +620,7 @@ $("go").addEventListener("click",function(){
   if(!o.by){m.textContent="اكتب اسم مقدم الطلب.";$("by").focus();return}if(o.dm&&o.tel.replace(/\D/g,"").length<9){m.textContent="اكتب رقم جوالك عشان نتواصل معك.";$("tel").focus();return}if(o.dm&&o.daddrBad){m.textContent="اكتب العنوان المختصر للإدارة (4 حروف و4 أرقام، مثل JEDA1234).";$("dSaddr").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.em)){m.textContent="اكتب بريدك الإلكتروني صحيح.";$("em").focus();return}if(o.cc.some(function(x){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)})){m.textContent="إيميل «نسخة إلى» غير صحيح.";$("ccEm").focus();return}
   if(!o.S.length){m.textContent="اختر صنف واحد على الأقل.";return}
+  if(o.k!=="in"){var ov=o.S.filter(function(x){return x[1]>Math.max(0,+o.A[x[0]]||0)});if(ov.length){var i0=byCode[ov[0][0]];m.textContent="الكمية أكثر من المتوفر ("+labA()+"): «"+nm(i0)+"» المطلوب "+ov[0][1]+" والمتوفر "+Math.max(0,+o.A[ov[0][0]]||0)+(ov.length>1?" – وفيه "+(ov.length-1)+" أصناف ثانية نفس الشي":"")+". عدّل الكمية.";var el=document.getElementById("r-"+ov[0][0]);if(el)el.scrollIntoView({block:"center"});return}}
   if(o.k!=="in"){if(!o.mgr){m.textContent="اكتب اسم مديرك المباشر.";$("mgrName").focus();return}if(!/^[^\s@]+@saudia\.com$/i.test(o.mgrEm)){m.textContent="اكتب إيميل مديرك المباشر (@saudia.com).";$("mgrEm").focus();return}if(o.mgrEm.toLowerCase()===o.em.toLowerCase()){m.textContent="إيميل المدير لازم يكون غير إيميلك.";$("mgrEm").focus();return}}$("hp").value="";
   var r=routeOf(),btn=this;busy=true;btn.disabled=true;btn.textContent="جاري الإرسال…";
   var item={ReqType:d.type,FromLoc:o.from,ToLoc:o.to,ReqDate:iso(new Date()),Priority:o.pri,
