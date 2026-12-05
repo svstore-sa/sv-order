@@ -155,6 +155,7 @@ table.lines td input{width:80px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 img.th{cursor:zoom-in}#zoomBox{position:fixed;z-index:9999;display:none;background:#fff;border:1px solid #cfdad3;border-radius:14px;box-shadow:0 12px 40px rgba(0,40,20,.25);padding:10px;pointer-events:none}#zoomBox img{width:100%;height:100%;object-fit:contain;display:block}
 .csub{font-weight:700;color:#0B5A2E;font-size:13px;padding:12px 6px 5px;border-bottom:2px solid #0B5A2E;background:#F1F7F3}
+.qover{border-color:#C0392B!important;background:#FDECEA!important;animation:qshk .35s}@keyframes qshk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.qtip{position:absolute;z-index:60;background:#C0392B;color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}.qtip:before{content:"";position:absolute;top:-5px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#C0392B}#list input[data-q]::placeholder{color:#9AA5A0;font-size:12px}.sz input[data-q]::placeholder{font-size:10px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <style id="docViewCss">.docview #typesCard,.docview #mainNote,.docview #promo{display:none!important}</style>
@@ -403,7 +404,7 @@ function soonMark(){if(K==="in")return;ITEMS.forEach(function(i){if(i[5]===5&&Q[
  sec.querySelectorAll(".prow:not(.head)").forEach(function(r){r.classList.add("soonrow");var a=r.querySelector(".a");if(a){a.textContent="—";a.classList.remove("no")}var bb=r.querySelector(".b");if(bb)bb.textContent="";
   var sz=r.querySelector(".sizes");if(sz)sz.remove();var g=r.querySelector(".gsum");if(g)g.innerHTML=SOON;var x=r.querySelector(":scope > input[data-q], :scope > .ntfIn");if(x)x.outerHTML=SOON})}
 function sum(){var s=sel();$("tvBox").hidden=!(K==="req"||isPR());["mgrName","mgrEm"].forEach(function(i){var l=document.querySelector("label[for="+i+"]");if(l)l.style.display=(isPR()&&!DEPT)?"none":""});$("tv").textContent=fmt(s.reduce(function(a,x){return a+x[1]*byCode[x[0]][6]},0));$("cnt").textContent=s.length;$("tq").textContent=s.reduce(function(a,x){return a+x[1]},0);$("go").disabled=!s.length;}
-$("list").addEventListener("input",function(e){var c=e.target.getAttribute("data-q");if(!c)return;var v=parseInt(e.target.value,10);if(K!=="in"&&v>0&&byCode[c]){var mx=Math.max(0,+avA(byCode[c])||0);if(v>mx){v=mx;e.target.value=mx||"";$("msg").textContent="المتوفر من «"+nm(byCode[c])+"» "+mx+" بس – ما يصير تطلب أكثر من المتوفر."}}if(v>0)Q[c]=v;else delete Q[c];var r=$("r-"+c);if(r){if(r.classList.contains("sz"))r.classList.toggle("on",!!Q[c]);else r.className="prow"+(Q[c]?" on":"")+(hasB()?"":" nob")}
+$("list").addEventListener("input",function(e){var c=e.target.getAttribute("data-q");if(!c)return;var v=parseInt(e.target.value,10);if(K!=="in"&&v>0&&byCode[c]){var mx=Math.max(0,+avA(byCode[c])||0);if(v>mx){v=mx;e.target.value=mx||"";qOver(e.target,mx)}}if(v>0)Q[c]=v;else delete Q[c];var r=$("r-"+c);if(r){if(r.classList.contains("sz"))r.classList.toggle("on",!!Q[c]);else r.className="prow"+(Q[c]?" on":"")+(hasB()?"":" nob")}
   var gp=e.target.closest(".grp");if(gp){var t=0;gp.querySelectorAll("input[data-q]").forEach(function(x){t+=Q[x.getAttribute("data-q")]||0});var gs=gp.querySelector(".gsum");if(!gs.querySelector(".ntf"))gs.textContent=t||"";gp.classList.toggle("on",t>0)}sum();});
 $("list").addEventListener("click",function(e){var b=e.target.closest(".sech");if(!b)return;var s=b.getAttribute("data-sec");OPEN[s]=!OPEN[s];render();});
 $("q").addEventListener("input",render);$("avOnly").addEventListener("change",render);
@@ -1297,6 +1298,11 @@ function ntfBtn(key){return K==="out"&&!isSal()?"<button type='button' class='nt
  S.innerHTML="<div style='font-size:36px;line-height:1'>📋</div><b style='font-size:18px'>طلبات الإدارات انتقلت لتطبيق SV</b><p style='margin:0'>هذا النموذج ما عاد يُستخدم. اطلب من تطبيق طلبات الإدارات، ولو ما عندك الرابط تواصل مع إدارة المتجر على <span dir='ltr'>habdali@saudia.com</span>.</p>";
  W.appendChild(S);
 })();
+</script>
+<script>
+function qOver(inp,mx){inp.classList.remove("qover");void inp.offsetWidth;inp.classList.add("qover");var t=document.getElementById("qtip");if(!t){t=document.createElement("div");t.id="qtip";t.className="qtip";document.body.appendChild(t)}t.textContent=mx>0?"الحد الأقصى "+mx:"غير متوفر";var r=inp.getBoundingClientRect();t.style.left=(r.left+r.width/2+window.scrollX)+"px";t.style.top=(r.bottom+6+window.scrollY)+"px";t.hidden=false;clearTimeout(qOver._t);qOver._t=setTimeout(function(){t.hidden=true;inp.classList.remove("qover")},2500)}
+(function(){function deco(){var L=document.getElementById("list");if(!L)return;L.querySelectorAll("input[data-q]").forEach(function(inp){var i=byCode[inp.getAttribute("data-q")];if(!i)return;if(K!=="in"){var mx=Math.max(0,+avA(i)||0);inp.max=mx;inp.placeholder=mx>0?"حتى "+mx:"—"}else{inp.removeAttribute("max");inp.placeholder=""}})}
+var L=document.getElementById("list");if(L&&window.MutationObserver){new MutationObserver(function(){deco()}).observe(L,{childList:true,subtree:false})}deco();document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".type"))setTimeout(deco,50)})})();
 </script>
 </body>
 </html>
