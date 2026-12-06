@@ -58,6 +58,19 @@ h2 span{float:right;font-weight:400;font-size:12px;opacity:.85}
 @media print{.stick{position:static}}
 @media (max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}@media (max-width:560px){.grid{grid-template-columns:1fr}}@media (max-width:760px){.page{padding:14px 12px}.bar input[type=search]{width:100%}}
 @media print{.bar{display:none}body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;padding:0}}
+.sz2{border-collapse:collapse;table-layout:fixed;width:100%;font-size:11px;font-family:"Segoe UI",Tahoma,sans-serif}
+.sz2 th{font-size:9.5px;color:#6a7b70;font-weight:600;text-align:center;padding:3px 1px;white-space:nowrap;overflow:hidden}
+.sz2 th.w{color:var(--gd);font-weight:700}
+.sz2 td{text-align:center;padding:3px 1px;border-top:1px solid #f0f3f1;white-space:nowrap}
+.sz2 td.s{font-weight:800;color:var(--g);cursor:pointer;text-align:left;padding-left:4px}
+.sz2 td.s small{display:none;font-weight:400;color:#7a8a80;font-size:9px;font-family:Consolas,monospace}
+.sz2 tr.cd{display:none}.sz2 tr.op+tr.cd{display:table-row}.sz2 tr.cd td{font-size:10px;color:#5f6f65;font-family:Consolas,monospace;background:#f6f8f6;border-top:0}
+.sz2 .wb{display:inline-block;min-width:22px;padding:1px 5px;border-radius:5px;font-weight:800;background:var(--gd);color:#fff}
+.sz2 .wb.z{background:#c94a4a}
+.sz2 .h1{background:#e8f5ec;color:#1e7a3e;font-weight:700}
+.sz2 .h2{background:#cfead7;color:#14592c;font-weight:800}
+.sz2 .ds{color:#c9d2cc}
+.sz2 col.cs{width:20%}
 </style></head><body>
 <div class="bar"><div class="in">
   <div class="live" id="live"><span class="dot" id="dot"></span>جاري تحميل الكميات…</div>
@@ -103,9 +116,10 @@ function vis(){var f=document.getElementById("q").value.trim().toLowerCase(),av=
   return D.filter(function(it){if(f&&(it.en+" "+it.ar+" "+it.v.map(function(v){return v[1]}).join(" ")).toLowerCase().indexOf(f)<0)return false;
     if(av&&!it.v.some(function(v){return qW(v[1])>0}))return false;return true})}
 var OPEN=null,ALL=false;
-function cardH(it){var rows=it.v.map(function(v){var w=qW(v[1]);return "<tr>"+(it.v.length>1||v[0]?"<td class='s'>"+esc(v[0]||"-")+"</td>":"<td class='s'></td>")+"<td>"+esc(v[1])+"</td><td class='q"+(w>0?"":" z")+"'>"+w+"</td>"+SN.map(function(n){var q=qSt(n[0],v[1]);return "<td class='qs"+(q>0?"":" z")+"'>"+q+"</td>"}).join("")+"</tr>"}).join("");
+function cardH(it){var multi=it.v.length>1||it.v[0][0];var rows=it.v.map(function(v){var w=qW(v[1]);return "<tr><td class='s' title='"+esc(v[1])+"'>"+esc(multi?(v[0]||"-"):"•")+"</td><td><span class='wb"+(w>0?"":" z")+"'>"+w+"</span></td>"+SN.map(function(n){var q=qSt(n[0],v[1]);return q>0?"<td class='"+(q>=10?"h2":"h1")+"'>"+q+"</td>":"<td class='ds'>–</td>"}).join("")+"</tr><tr class='cd'><td colspan='"+(SN.length+2)+"'>Code: "+esc(v[1])+"</td></tr>"}).join("");
   return "<div class='card'><div class='ph'>"+(it.im?"<img src='"+it.im+"' alt=''>":"<span style='font-size:9px;color:#aaa'>No image</span>")+"</div><div class='en'>"+esc(it.en)+"</div>"+(it.ar?"<div class='ar'>"+arH(it.ar)+"</div>":"")+
-    "<div class='pr'>"+(prOf(it)?"SAR "+prOf(it):"—")+"</div><table class='sz'><colgroup><col class='cs'><col><col class='cw'><col class='cq'><col class='cq'><col class='cq'><col class='cq'><col class='cq'></colgroup><tr><th></th><th>Code</th><th class='h w'>المستودع</th>"+SN.map(function(n){return "<th class='h'>"+n[1]+"</th>"}).join("")+"</tr>"+rows+"</table></div>"}
+    "<div class='pr'>"+(prOf(it)?"SAR "+prOf(it):"—")+"</div><table class='sz2'><colgroup><col class='cs'></colgroup><tr><th></th><th class='w'>المستودع</th>"+SN.map(function(n){return "<th>"+n[1]+"</th>"}).join("")+"</tr>"+rows+"</table></div>"}
+document.addEventListener("click",function(e){var s=e.target.closest(".sz2 td.s");if(s)s.parentNode.classList.toggle("op")});
 function secBody(items){var h="",ct=null;items.forEach(function(it){if(it.c!==ct){if(ct!==null)h+="</div>";ct=it.c;h+="<div class='csub'>"+CATN[ct]+" <small>"+CATE[ct]+"</small></div><div class='grid'>"}h+=cardH(it)});if(ct!==null)h+="</div>";return h}
 function secBar(s,n,cls){return "<button type='button' class='sh"+cls+"' data-s='"+esc(s)+"'><i>◂</i><b>"+esc(s)+"</b><span>"+n+" منتج</span></button>"}
 function render(){var L=vis(),by={},order=[],h="";L.forEach(function(it){if(!by[it.s]){by[it.s]=[];order.push(it.s)}by[it.s].push(it)});
