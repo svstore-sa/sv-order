@@ -100,7 +100,7 @@ function loadSalla(done){fetch("salla-config.js?t="+Date.now(),{cache:"no-store"
 function loadSalla2(done){if(!/^https:/.test(SALLA_URL))return;
   fetch(SALLA_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){
     var L=a&&a.sl;if(!Array.isArray(L)||!L.length)return;var ix=salIx(),N={};
-    L.forEach(function(x){var c=sallaCode(x.Title,ix);if(c)N[c]=(N[c]||0)+Math.max(0,Math.round(+x.Qty||0))});
+    L.forEach(function(x){var c=sallaCode(x.Title,ix);if(c)N[c]=(N[c]||0)+Math.max(0,Math.round(+(x.Qty!=null?x.Qty:x.QtyAvail)||0))});
     STK["Salla"]=N;done&&done()}).catch(function(){})}
 function salIx(){var ck={},codes=[];D.forEach(function(d){d.v.forEach(function(v){var c=String(v[1]);codes.push(c);ck[ckS(d.en)+ckS(v[0])]=c;if(!ck[ckS(d.en)])ck[ckS(d.en)]=c})});return {ck:ck,codes:codes}}
 var SAL_LIVE=false;
@@ -149,7 +149,7 @@ function loadLive(){if(!STOCK_URL){setLive();return}
       for(var k in S)STK[k]=S[k]}
     var d=new Date();LT=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);setLive();render();
   }).catch(function(){setLive()})}
-/* Salasa stock: from Shipedge sync (SV_Stock_Salasa) — Salla live feed disabled */
+/* Salasa stock: live from SV_Stock_Salasa (Shipedge sync, hourly) via SVSalla_StockGet */loadSalla(function(){SAL_LIVE=true;render()});
 document.getElementById("q").addEventListener("input",render);document.getElementById("av").addEventListener("change",render);
 function loadJs(u){return new Promise(function(ok,no){if(document.querySelector("script[src='"+u+"']"))return ok();var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 var IMC={};function imgData(it){var m=it.im||"";return /^data:image\//.test(m)?m:(IMC[m]||null)}
