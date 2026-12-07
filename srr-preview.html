@@ -621,7 +621,7 @@ $("go").addEventListener("click",function(){
   if(!o.by){m.textContent="اكتب اسم مقدم الطلب.";$("by").focus();return}if(o.dm&&o.tel.replace(/\D/g,"").length<9){m.textContent="اكتب رقم جوالك عشان نتواصل معك.";$("tel").focus();return}if(o.dm&&o.daddrBad){m.textContent="اكتب العنوان المختصر للإدارة (4 حروف و4 أرقام، مثل JEDA1234).";$("dSaddr").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.em)){m.textContent="اكتب بريدك الإلكتروني صحيح.";$("em").focus();return}if(o.cc.some(function(x){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)})){m.textContent="إيميل «نسخة إلى» غير صحيح.";$("ccEm").focus();return}
   if(!o.S.length){m.textContent="اختر صنف واحد على الأقل.";return}
-  if(o.k!=="in"){if(!o.mgr){m.textContent="اكتب اسم مديرك المباشر.";$("mgrName").focus();return}if(!/^[^\s@]+@saudia\.com$/i.test(o.mgrEm)){m.textContent="اكتب إيميل مديرك المباشر (@saudia.com).";$("mgrEm").focus();return}if(o.mgrEm.toLowerCase()===o.em.toLowerCase()){m.textContent="إيميل المدير لازم يكون غير إيميلك.";$("mgrEm").focus();return}}$("hp").value="";
+  if(o.k!=="in"){if(!o.mgr){m.textContent="اكتب اسم مديرك المباشر.";$("mgrName").focus();return}if(!/^[^\s@]+@saudia\.com$/i.test(o.mgrEm)){m.textContent="اكتب إيميل مديرك المباشر (@saudia.com).";$("mgrEm").focus();return}if(!(DEPT&&DNOMGR)&&o.mgrEm.toLowerCase()===o.em.toLowerCase()){m.textContent="إيميل المدير لازم يكون غير إيميلك.";$("mgrEm").focus();return}}$("hp").value="";
   var r=routeOf(),btn=this;busy=true;btn.disabled=true;btn.textContent="جاري الإرسال…";
   var item={ReqType:d.type,FromLoc:o.from,ToLoc:o.to,ReqDate:iso(new Date()),Priority:o.pri,
     StoreType:o.k==="req"?"Department":o.k==="out"?(o.st==="Other"?"Other":"Store"):o.k==="move"?"Store":(o.from==="مورد"?"Supplier":"Return"),
