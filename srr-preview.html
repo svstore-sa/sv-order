@@ -1437,7 +1437,8 @@ if(/[?&](wh=khalidiya\b|kh=)/i.test(location.search)){var khSt=document.createEl
 /* ===== طلب الإدارة موقوف هنا (صار في تطبيق Power Apps) ===== */
 (function(){
  var p=$("promo");if(p){p.hidden=true;p.style.setProperty("display","none","important")}
- if(!/[?&]dept=1/.test(location.search))return;
+ var DEPT_CLOSED=false; /* true = يرجع يقفل نموذج الإدارات */
+ if(!DEPT_CLOSED||!/[?&]dept=1/.test(location.search))return;
  DEPT=false;
  var W=document.querySelector(".wrap[dir=rtl]");[].forEach.call(W.children,function(e){if(!e.classList.contains("band"))e.style.setProperty("display","none","important")});
  var bar=document.querySelector(".bar");if(bar)bar.style.setProperty("display","none","important");
