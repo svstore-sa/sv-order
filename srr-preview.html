@@ -636,12 +636,12 @@ $("go").addEventListener("click",function(){
   subj=d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"");if(o.k==="in"&&/^مرتجع من /.test(o.from||""))subj="🔄 تحويل من متجر "+String(o.from).replace("مرتجع من ","")+" إلى المستودع الرئيسي – SRRNOX";
   var HP="";headPng(d).then(function(hp){HP=hp;
     var IC={out:"📦",move:"🔄",req:"🛍",in:"📥"};var teams=IC[o.k]+" "+d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+" – "+o.S.length+" أصناف"+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"")+(o.k==="req"?" – المستلم: "+o.rcv:" – مقدم الطلب: "+o.by)+(o.k==="in"&&GRNIMG?" – مرفق فاتورة المورد":"")+(o.paid?" – مدفوع، مرفق فاتورة البيع":"");
-    var body={teams:teams,prefix:d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:AP?withQuote(ackMail(o),o):buildMail(o),doc:withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
+    var DEP=DEPT&&o.k==="out";var body={teams:teams,prefix:DEP?"DEP":d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:DEP?"استلمنا طلبك SRRNOX":AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:DEP?depAck(o):AP?withQuote(ackMail(o),o):buildMail(o),doc:DEP?depQuoteDoc(o,hp):withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
     if(!FLOW)return new Response(JSON.stringify({no:d.pre+"-2026-0001 (معاينة)"}),{status:200});
     return fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }).then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json().catch(function(){return {}})}).then(function(j){
     var no=j&&j.no?j.no:"(وصل الطلب)";
-    $("doneNo").textContent=no;$("doneTo").innerHTML=o.k!=="in"?"انرسل طلبك لمديرك <b>"+esc(o.mgr)+"</b> للاعتماد، وبعده لإدارة المتجر ثم "+esc(r.to)+". وصلك إيميل تأكيد على "+esc(o.em)+(o.cc.length?" ونسخة لـ "+esc(o.cc.join("، ")):"")+"، وبيوصلك إيميل عند كل خطوة.":"انرسل النموذج إلى "+esc(r.to)+(r.cc?" ونسخة إلى "+esc(r.cc):"")+(o.em?" ولك على "+esc(o.em):"")+(o.cc.length?" ولـ "+esc(o.cc.join("، ")):"")+".";
+    $("doneNo").textContent=no;$("doneTo").innerHTML=(DEPT&&o.k==="out")?"":o.k!=="in"?"انرسل طلبك لمديرك <b>"+esc(o.mgr)+"</b> للاعتماد، وبعده لإدارة المتجر ثم "+esc(r.to)+". وصلك إيميل تأكيد على "+esc(o.em)+(o.cc.length?" ونسخة لـ "+esc(o.cc.join("، ")):"")+"، وبيوصلك إيميل عند كل خطوة.":"انرسل النموذج إلى "+esc(r.to)+(r.cc?" ونسخة إلى "+esc(r.cc):"")+(o.em?" ولك على "+esc(o.em):"")+(o.cc.length?" ولـ "+esc(o.cc.join("، ")):"")+".";
     $("frm").hidden=true;document.querySelector(".bar").hidden=true;$("done").hidden=false;
     LAST={o:o,no:no,hp:HP};$("dlQuote").hidden=!o.pay;showSheet(o,no);$("done").scrollIntoView({behavior:"smooth",block:"start"});
   }).catch(function(e){m.textContent="ما وصل الطلب ("+e.message+"). تأكد من الاتصال وجرّب مرة ثانية.";}).finally(function(){busy=false;btn.disabled=false;btn.textContent="إرسال الطلب";});
@@ -915,7 +915,7 @@ $("dlQuote").addEventListener("click",function(){if(!LAST||!LAST.o.pay)return;qu
     "<tr><td style='background:#f6f8f6;padding:10px 20px;font-size:11px;color:#5b6b62;text-align:right;border-top:1px solid #dfe7e2'>إدارة المتجر · SV STORE — Saudia</td></tr></table><!--[if mso]></td></tr></table><![endif]--></div></p>";
    var teams="✅ "+(isIn?"تم استلام التوريد ":"تم تنفيذ ")+d.ar.replace(/^(طلب|إشعار) /,"")+" "+NO+" – "+L.length+" أصناف، "+tq+" قطعة"+(short?" – ناقص في "+short+" صنف":"")+" – بواسطة "+by;
    b.disabled=true;b.textContent="جاري الحفظ…";var T0=Date.now();
-   post({mode:"done",no:NO,by:by,subject:head,mail:mail,teams:teams,lines:lines}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})}).then(function(x){
+   if(/^DEP-/.test(NO)){try{mail=depReady(h,L,NO);head="طلبك جاهز للاستلام "+NO}catch(e){}}post({mode:"done",no:NO,by:by,subject:head,mail:mail,teams:teams,lines:lines}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})}).then(function(x){
     if(x.s===409){msg("<b style='color:var(--brand);font-size:18px'>✔ هذا الطلب منفّذ مسبقاً</b>","var(--brand)");return}
     if(x.s<200||x.s>=300)throw new Error("HTTP "+x.s);
     if(k==="kout"&&window.khDeduct)khDeduct(lines,by,h);
@@ -1448,6 +1448,33 @@ if(/[?&](wh=khalidiya\b|kh=)/i.test(location.search)){var khSt=document.createEl
  S.innerHTML="<div style='font-size:36px;line-height:1'>📋</div><b style='font-size:18px'>طلبات الإدارات انتقلت لتطبيق SV</b><p style='margin:0'>هذا النموذج ما عاد يُستخدم. اطلب من تطبيق طلبات الإدارات، ولو ما عندك الرابط تواصل مع إدارة المتجر على <span dir='ltr'>habdali@saudia.com</span>.</p>";
  W.appendChild(S);
 })();
+</script>
+<script>
+/* ===== طلبات الإدارات DEP: إيميلين بس لمقدم الطلب (07/12) ===== */
+var DEP_BASE="https://svstore-sa.github.io/sv-order/";
+function depImg(c){var p=(typeof IM!=="undefined"&&IM[c])||"";if(/^data:/.test(p)||!p)p="sv-img-2/"+c+".jpg";return /^https?:/.test(p)?p:DEP_BASE+p}
+function depShell(title,inner){var G="#006937";
+ return "<div dir='rtl' style='background:#eef1ef;padding:20px 8px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' align='center' style='max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dde4e0;border-collapse:separate'>"+
+ "<tr><td align='center' bgcolor='"+G+"' style='background:"+G+";padding:16px'><img src='"+DEP_BASE+"mail-img/sv-logo-g.png' width='170' alt='SV Store' style='display:block;width:170px;height:auto;border:0'></td></tr>"+
+ "<tr><td style='height:4px;line-height:4px;font-size:0;background:#C9A24B'>&nbsp;</td></tr>"+
+ "<tr><td style='padding:22px 22px 8px;text-align:center'><span dir='ltr' style='display:inline-block;background:"+G+";color:#fff;border-radius:999px;padding:4px 16px;font-weight:bold;font-size:15px'>SRRNOX</span><div style='font-size:23px;font-weight:bold;color:#17201c;margin-top:12px'>"+title+"</div></td></tr>"+inner+"</table></div>"}
+function depSteps(n){var G="#006937",L=["تقديم الطلب","رفع الدفع","جاهز للاستلام"],h="";L.forEach(function(t,i){var done=i<n,now=i===n;h+="<td width='33%' style='text-align:center;font-size:12px;color:"+(now?"#17201c":"#5d6b63")+";padding:4px'><div style='width:28px;height:28px;line-height:28px;border-radius:50%;margin:0 auto 4px;font-weight:bold;background:"+(done?G:now?"#C9A24B":"#e6f1eb")+";color:"+(done||now?"#fff":G)+"'>"+(done?"✓":(i+1))+"</div>"+(now?"<b>"+t+"</b>":t)+"</td>"});
+ return "<tr><td style='padding:6px 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr>"+h+"</tr></table></td></tr>"}
+function depRows(items,withPrice){var rows="",tot=0;items.forEach(function(x){var it=byCode[x[0]]||[x[0],"","",""],p=+it[6]||0,lt=p*x[1];tot+=lt;var im=depImg(String(x[0]));
+  rows+="<tr><td width='64' style='padding:8px;border-bottom:1px solid #dde4e0'>"+(im?"<img src='"+im+"' width='56' height='56' alt='' style='display:block;width:56px;height:56px;object-fit:contain;border:1px solid #dde4e0;border-radius:8px;background:#fff'>":"")+"</td><td style='padding:8px;border-bottom:1px solid #dde4e0;font-size:14px'><b>"+esc(it[2]||it[1]||"")+"</b><div dir='ltr' style='text-align:right;font-size:12px;color:#5d6b63'>"+esc(it[0])+" · الكمية "+x[1]+"</div></td><td style='padding:8px;border-bottom:1px solid #dde4e0;font-size:14px;white-space:nowrap;text-align:left'>"+(withPrice?fmt(lt):"× "+x[1])+"</td></tr>"});
+ if(withPrice)rows+="<tr><td colspan='2' style='padding:9px 8px;background:#e6f1eb;font-weight:bold;font-size:14px'>الإجمالي</td><td style='padding:9px 8px;background:#e6f1eb;font-weight:bold;font-size:14px;white-space:nowrap;text-align:left'>"+fmt(tot)+" ريال</td></tr>";
+ return "<tr><td style='padding:8px 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border:1px solid #dde4e0;border-collapse:collapse'>"+rows+"</table></td></tr>"}
+function depAck(o){var G="#006937";
+ var inner="<tr><td style='padding:4px 22px 10px;text-align:center;font-size:15px;color:#17201c'>أهلًا "+esc(o.by||"")+"، وصلنا طلب إدارة <b>"+esc(o.to||"")+"</b>. عرض السعر مرفق PDF، وأول ما ترفع الدفع نجهز طلبك ونبلغك.</td></tr>"+depSteps(1)+depRows(o.S,true)+
+  "<tr><td style='padding:10px 22px 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#fff7e3;border:1px solid #E8C46A'><tr><td style='padding:14px;text-align:center'><div style='font-size:15.5px;font-weight:bold;color:#17201c'>ارفع الدفع</div><div style='font-size:13.5px;color:#5d6b63;margin:4px 0 12px'>وصل التحويل البنكي، أو أمر الشراء (PO) برقمه وملفه</div><a href='"+DEP_BASE+"srr.html?pay=SRRNOX' style='display:block;background:"+G+";color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 10px;border-radius:10px'>ارفع الوصل أو PO ←</a></td></tr></table></td></tr>";
+ return depShell("استلمنا طلبك",inner)}
+function depQuoteDoc(o,hp){var full=buildDoc(o,hp),q=quoteHtml(o);return /<body[^>]*>[\s\S]*<\/body>/.test(full)?full.replace(/(<body[^>]*>)[\s\S]*(<\/body>)/,function(m,a,b){return a+q+b}):q}
+function depReady(h,L,NO){var items=(L||[]).map(function(l){return [String(l.ItemCode),+(l.IssuedQty!=null&&l.IssuedQty!==""?l.IssuedQty:l.ReqQty)||0]}).filter(function(x){return x[1]>0});
+ var place=h.ShortAddress?esc(h.ShortAddress):"المبنى الرئيسي (جدة) · JEKA7382";
+ var inner="<tr><td style='padding:4px 22px 10px;text-align:center;font-size:15px;color:#17201c'>أهلًا "+esc(String(h.RequestedBy||"").replace(/\s*\(.*\)$/,""))+"، طلب إدارة <b>"+esc(h.ToLoc||"")+"</b> جاهز. تقدر تستلمه في أي وقت خلال الدوام.</td></tr>"+depSteps(3)+
+  "<tr><td style='padding:8px 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border:1px solid #dde4e0;font-size:14px'><tr><td style='padding:8px 12px;color:#5d6b63;width:32%'>مكان الاستلام</td><td style='padding:8px 12px'><b>"+place+"</b></td></tr><tr><td style='padding:8px 12px;color:#5d6b63'>الأصناف</td><td style='padding:8px 12px'><b>"+items.length+" أصناف · "+items.reduce(function(a,x){return a+x[1]},0)+" قطعة</b></td></tr></table></td></tr>"+depRows(items,false)+
+  "<tr><td style='padding:10px 22px 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#e6f1eb;border:1px solid #BFDCCB'><tr><td style='padding:14px;text-align:center'><div style='font-size:16px;font-weight:bold;color:#006937'>رقم الطلب</div><div dir='ltr' style='font-size:14px;color:#5d6b63'>"+NO+"</div></td></tr></table></td></tr>";
+ return depShell("طلبك جاهز للاستلام ✓",inner).split("SRRNOX").join(NO)}
 </script>
 </body>
 </html>
