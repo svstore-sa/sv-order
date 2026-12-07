@@ -157,7 +157,7 @@ img.th{cursor:zoom-in}#zoomBox{position:fixed;z-index:9999;display:none;backgrou
 .csub{font-weight:700;color:#0B5A2E;font-size:13px;padding:12px 6px 5px;border-bottom:2px solid #0B5A2E;background:#F1F7F3}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<style id="deptTrim">#ccHint{display:none!important}.dmode #deptGrid{align-items:start}.dmode #deptGrid>#ccBox{grid-column:auto!important}.dmode label[for=mgrName],.dmode label[for=mgrEm],.dmode #mgrNote,.dmode #purpBox,.dmode #evtBox,.dmode label[for=why],.dmode .sec:has(.sech.soonh){display:none!important}</style>
+<style id="deptTrim">.paymode #hSub{display:none!important}#ccHint{display:none!important}.dmode #deptGrid{align-items:start}.dmode #deptGrid>#ccBox{grid-column:auto!important}.dmode label[for=mgrName],.dmode label[for=mgrEm],.dmode #mgrNote,.dmode #purpBox,.dmode #evtBox,.dmode label[for=why],.dmode .sec:has(.sech.soonh){display:none!important}</style>
 <style id="docViewCss">.docview #typesCard,.docview #mainNote,.docview #promo{display:none!important}</style>
 <script id="docViewJs">if(/[?&](pay|mgr|adm|f)=/.test(location.search))document.documentElement.classList.add("docview");</script>
 </head>
@@ -793,7 +793,7 @@ $("dlQuote").addEventListener("click",function(){if(!LAST||!LAST.o.pay)return;qu
  }).catch(function(){msg("<b>تعذّر تحميل الطلب.</b><p style='margin:0'>جرّب مرة ثانية بعد قليل.</p>","#b3261e")});
 })();
 /* ===== رفع وصل السداد (?pay=NO) ===== */
-(function(){var m=location.search.match(/[?&]pay=([A-Z]{3}-\d{4}-\d{4}|Q-\d{8}-\d{4})/);if(!m)return;var NO=m[1];
+(function(){var m=location.search.match(/[?&]pay=([A-Z]{3}-\d{4}-\d{4}|Q-\d{8}-\d{4})/);if(!m)return;var NO=m[1];document.documentElement.classList.add("paymode");
  var W=document.querySelector(".wrap[dir=rtl]");[].forEach.call(W.children,function(e){if(!e.classList.contains("band"))e.hidden=true});
  var bar=document.querySelector(".bar");if(bar)bar.hidden=true;
  $("hTitle").textContent="رفع وصل السداد "+NO;$("hSub").textContent="ارفع وصل سداد طلبك";
