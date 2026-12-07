@@ -638,12 +638,12 @@ $("go").addEventListener("click",function(){
   subj=d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"");if(o.k==="in"&&/^مرتجع من /.test(o.from||""))subj="🔄 تحويل من متجر "+String(o.from).replace("مرتجع من ","")+" إلى المستودع الرئيسي – SRRNOX";
   var HP="";headPng(d).then(function(hp){HP=hp;
     var IC={out:"📦",move:"🔄",req:"🛍",in:"📥"};var teams=IC[o.k]+" "+d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+" – "+o.S.length+" أصناف"+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"")+(o.k==="req"?" – المستلم: "+o.rcv:" – مقدم الطلب: "+o.by)+(GRNIMG?(o.k==="in"?" – مرفق فاتورة المورد":" – فيه مرفقات"):"")+(o.paid?" – مدفوع، مرفق فاتورة البيع":"");
-    var body={teams:teams,prefix:d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:AP?withQuote(ackMail(o),o):buildMail(o),doc:withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
+    var DEP=DEPT&&o.k==="out";var body={teams:teams,prefix:DEP?"DEP":d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:DEP?"استلمنا طلبك SRRNOX":AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:DEP?depAck(o):AP?withQuote(ackMail(o),o):buildMail(o),doc:DEP?depQuoteDoc(o,hp):withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
     if(!FLOW)return new Response(JSON.stringify({no:d.pre+"-2026-0001 (معاينة)"}),{status:200});
     return fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }).then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json().catch(function(){return {}})}).then(function(j){
     var no=j&&j.no?j.no:"(وصل الطلب)";
-    $("doneNo").textContent=no;$("doneTo").innerHTML=o.k!=="in"?"انرسل طلبك لمديرك <b>"+esc(o.mgr)+"</b> للاعتماد، وبعده لإدارة المتجر ثم "+esc(r.to)+". وصلك إيميل تأكيد على "+esc(o.em)+(o.cc.length?" ونسخة لـ "+esc(o.cc.join("، ")):"")+"، وبيوصلك إيميل عند كل خطوة.":"انرسل النموذج إلى "+esc(r.to)+(r.cc?" ونسخة إلى "+esc(r.cc):"")+(o.em?" ولك على "+esc(o.em):"")+(o.cc.length?" ولـ "+esc(o.cc.join("، ")):"")+".";
+    $("doneNo").textContent=no;$("doneTo").innerHTML=(DEPT&&o.k==="out")?"":o.k!=="in"?"انرسل طلبك لمديرك <b>"+esc(o.mgr)+"</b> للاعتماد، وبعده لإدارة المتجر ثم "+esc(r.to)+". وصلك إيميل تأكيد على "+esc(o.em)+(o.cc.length?" ونسخة لـ "+esc(o.cc.join("، ")):"")+"، وبيوصلك إيميل عند كل خطوة.":"انرسل النموذج إلى "+esc(r.to)+(r.cc?" ونسخة إلى "+esc(r.cc):"")+(o.em?" ولك على "+esc(o.em):"")+(o.cc.length?" ولـ "+esc(o.cc.join("، ")):"")+".";
     $("frm").hidden=true;document.querySelector(".bar").hidden=true;$("done").hidden=false;
     LAST={o:o,no:no,hp:HP};$("dlQuote").hidden=!o.pay;showSheet(o,no);$("done").scrollIntoView({behavior:"smooth",block:"start"});
   }).catch(function(e){m.textContent="ما وصل الطلب ("+e.message+"). تأكد من الاتصال وجرّب مرة ثانية.";}).finally(function(){busy=false;btn.disabled=false;btn.textContent="إرسال الطلب";});
@@ -666,7 +666,7 @@ function shipInfo(o){var td="padding:7px 10px;border:1px solid #dfe7e2;font-fami
  return "<div dir='rtl' style='max-width:600px;margin:16px auto 0;font-family:Arial,sans-serif'><div style='font-size:16px;font-weight:bold;color:"+G+";margin:0 0 6px'>بيانات مقدم الطلب</div><table style='border-collapse:collapse;width:100%'>"+rows+"</table><div style='font-size:16px;font-weight:bold;color:"+G+";margin:14px 0 6px'>الأصناف المطلوبة</div><table style='border-collapse:collapse;width:100%'><tr><th style='"+th+"'>#</th><th style='"+th+"'>الكود</th><th style='"+th+"'>الصنف</th><th style='"+th+"'>الكمية</th></tr>"+it+"<tr><td colspan='3' style='"+td+"font-weight:bold'>الإجمالي</td><td style='"+td+"text-align:center;font-weight:bold'>"+o.S.reduce(function(a,x){return a+x[1]},0)+"</td></tr></table></div>";}
 function quoteHtml(o){if(!o.pay)return "";var G2="#0B5A2E",B="border:1px solid #222;",F="font-family:Arial,Helvetica,sans-serif;",tot=0,rows="";
  o.S.forEach(function(s,k){var it=byCode[s[0]],p=+it[6]||0,lt=p*s[1];tot+=lt;rows+="<tr><td style='"+B+"padding:4px;text-align:center;font-weight:bold;vertical-align:top'>"+(k+1)+"</td><td style='"+B+"padding:4px 6px;vertical-align:top'><b>"+esc(it[1]||nm(it))+"</b><br><span style='font-size:11px'>Item code "+esc(it[0])+"</span></td><td style='"+B+"padding:4px;text-align:center;font-weight:bold;vertical-align:top'>"+s[1]+"</td><td style='"+B+"padding:4px;text-align:center;font-weight:bold;vertical-align:top'>EACH</td><td style='"+B+"padding:4px 6px;text-align:right;font-weight:bold;vertical-align:top'>"+fmt(p)+"</td><td style='"+B+"vertical-align:top'></td><td style='"+B+"padding:4px 6px;text-align:right;font-weight:bold;vertical-align:top'>"+fmt(lt)+"</td></tr>"});
- var fill=Math.max(60,(14-o.S.length)*22),r=Math.floor(tot+1e-6),hl=Math.round((tot-r)*100),words=qWords(r)+" Riyals and "+(hl?qWords(hl)+" Halala":"No Halala");
+ var fill=o.qFill!=null?o.qFill:Math.max(60,(14-o.S.length)*22),r=Math.floor(tot+1e-6),hl=Math.round((tot-r)*100),words=qWords(r)+" Riyals and "+(hl?qWords(hl)+" Halala":"No Halala");
  var dt=new Date(),mo=["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."],ds=("0"+dt.getDate()).slice(-2)+" "+mo[dt.getMonth()]+" "+dt.getFullYear();
  var dlv=o.oship?esc(o.oRcv||o.to)+(o.oCity?" – "+esc(o.oCity):"")+" (Aramex)":"Pickup – SV STORE Main Warehouse";
  var lab="color:#555;padding:2px 0;width:110px;vertical-align:top",val="font-weight:bold;padding:2px 0;vertical-align:top";
@@ -795,7 +795,7 @@ $("dlQuote").addEventListener("click",function(){if(!LAST||!LAST.o.pay)return;qu
  }).catch(function(){msg("<b>تعذّر تحميل الطلب.</b><p style='margin:0'>جرّب مرة ثانية بعد قليل.</p>","#b3261e")});
 })();
 /* ===== رفع وصل السداد (?pay=NO) ===== */
-(function(){var m=location.search.match(/[?&]pay=([A-Z]{3}-\d{4}-\d{4}|Q-\d{8}-\d{4})/);if(!m)return;var NO=m[1];document.documentElement.classList.add("paymode");
+(function(){var m=location.search.match(/[?&]pay=([A-Z]{3}-\d{4}-\d{4}|Q-\d{8}-\d{4})/);if(!m)return;var NO=m[1];document.documentElement.classList.add("paymode");document.documentElement.classList.add("paymode");
  var W=document.querySelector(".wrap[dir=rtl]");[].forEach.call(W.children,function(e){if(!e.classList.contains("band"))e.hidden=true});
  var bar=document.querySelector(".bar");if(bar)bar.hidden=true;
  $("hTitle").textContent="رفع وصل السداد "+NO;$("hSub").textContent="ارفع وصل سداد طلبك";
@@ -917,7 +917,7 @@ $("dlQuote").addEventListener("click",function(){if(!LAST||!LAST.o.pay)return;qu
     "<tr><td style='background:#f6f8f6;padding:10px 20px;font-size:11px;color:#5b6b62;text-align:right;border-top:1px solid #dfe7e2'>إدارة المتجر · SV STORE — Saudia</td></tr></table><!--[if mso]></td></tr></table><![endif]--></div></p>";
    var teams="✅ "+(isIn?"تم استلام التوريد ":"تم تنفيذ ")+d.ar.replace(/^(طلب|إشعار) /,"")+" "+NO+" – "+L.length+" أصناف، "+tq+" قطعة"+(short?" – ناقص في "+short+" صنف":"")+" – بواسطة "+by;
    b.disabled=true;b.textContent="جاري الحفظ…";var T0=Date.now();
-   post({mode:"done",no:NO,by:by,subject:head,mail:mail,teams:teams,lines:lines}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})}).then(function(x){
+   if(/^DEP-/.test(NO)){try{mail=depReady(h,L,NO);head="طلبك جاهز للاستلام "+NO}catch(e){}}post({mode:"done",no:NO,by:by,subject:head,mail:mail,teams:teams,lines:lines}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})}).then(function(x){
     if(x.s===409){msg("<b style='color:var(--brand);font-size:18px'>✔ هذا الطلب منفّذ مسبقاً</b>","var(--brand)");return}
     if(x.s<200||x.s>=300)throw new Error("HTTP "+x.s);
     var sk=(x.j&&x.j.skipped)||[];
@@ -1300,6 +1300,44 @@ function ntfBtn(key){return K==="out"&&!isSal()?"<button type='button' class='nt
  S.innerHTML="<div style='font-size:36px;line-height:1'>📋</div><b style='font-size:18px'>طلبات الإدارات انتقلت لتطبيق SV</b><p style='margin:0'>هذا النموذج ما عاد يُستخدم. اطلب من تطبيق طلبات الإدارات، ولو ما عندك الرابط تواصل مع إدارة المتجر على <span dir='ltr'>habdali@saudia.com</span>.</p>";
  W.appendChild(S);
 })();
+</script>
+<script>
+/* ===== طلبات الإدارات DEP: إيميلين بس لمقدم الطلب (07/12) — شكل يناسب Outlook ===== */
+var DEP_BASE="https://svstore-sa.github.io/sv-order/";
+var DF="font-family:Cairo,Tahoma,Arial,sans-serif;";
+function depImg(c){var p=(typeof IM!=="undefined"&&IM[c])||"";if(/^data:/.test(p)||!p)p="sv-img-2/"+c+".jpg";return /^https?:/.test(p)?p:DEP_BASE+p}
+function depLtr(t){return "<span dir='ltr' style='unicode-bidi:embed'>"+esc(t)+"</span>"}
+function depShell(title,inner){var G="#006937";
+ return "<style>@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');</style><div dir='rtl' style='background:#eef1ef;padding:20px 8px;"+DF+"'><!--[if mso]><table role='presentation' width='600' align='center' cellpadding='0' cellspacing='0'><tr><td><![endif]--><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' align='center' dir='rtl' style='max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dde4e0;border-radius:16px;overflow:hidden'>"+
+ "<tr><td align='center' bgcolor='"+G+"' style='background:"+G+";padding:16px'><img src='"+DEP_BASE+"mail-img/sv-logo-g.png' width='170' alt='SV Store' style='display:block;width:170px;height:auto;border:0'></td></tr>"+
+ "<tr><td bgcolor='#C9A24B' style='background:#C9A24B;height:4px;line-height:4px;font-size:1px'>&nbsp;</td></tr>"+
+ "<tr><td align='center' style='padding:24px 22px 6px'><table role='presentation' cellpadding='0' cellspacing='0' border='0' align='center'><tr><td bgcolor='"+G+"' dir='ltr' style='background:"+G+";border-radius:999px;padding:6px 18px;"+DF+"font-size:15px;font-weight:bold;color:#ffffff'>SRRNOX</td></tr></table></td></tr>"+
+ "<tr><td align='center' dir='rtl' style='padding:12px 22px 6px;"+DF+"font-size:24px;font-weight:bold;color:#17201c'>"+title+"</td></tr>"+inner+"</table><!--[if mso]></td></tr></table><![endif]--></div>"}
+function depSteps(n){var G="#006937",L=["تقديم الطلب","رفع الدفع","جاهز للاستلام"],h="";
+ L.forEach(function(t,i){var img=i<n?"dep-ok.png":i===n?"dep-"+(i+1)+"-now.png":"dep-"+(i+1)+"-todo.png";
+  h+="<td width='33%' align='center' valign='top' style='padding:4px;"+DF+"font-size:12px;color:"+(i===n?"#17201c":"#5d6b63")+"'><img src='"+DEP_BASE+"mail-img/"+img+"' width='30' height='30' alt='' style='width:30px;height:30px;border:0'><br>"+(i===n?"<b>"+t+"</b>":t)+"</td>"});
+ return "<tr><td style='padding:12px 22px 6px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' dir='rtl'><tr>"+h+"</tr></table></td></tr>"}
+function depRows(items,withPrice){var rows="",tot=0;
+ items.forEach(function(x){var it=byCode[x[0]]||[x[0],"","",""],p=+it[6]||0,lt=p*x[1];tot+=lt;
+  rows+="<tr><td width='70' valign='middle' style='padding:8px;border-bottom:1px solid #dde4e0'><img src='"+depImg(String(x[0]))+"' width='56' height='56' alt='' style='display:block;width:56px;height:56px;border:1px solid #dde4e0;border-radius:8px'></td>"+
+   "<td valign='middle' dir='rtl' style='padding:8px;border-bottom:1px solid #dde4e0;"+DF+"font-size:14px;color:#17201c;text-align:right'><b>"+esc(it[2]||it[1]||"")+"</b><br><span style='font-size:12px;color:#5d6b63'>الكمية "+x[1]+" &nbsp;·&nbsp; "+depLtr(it[0])+"</span></td>"+
+   "<td width='96' valign='middle' align='left' style='padding:8px;border-bottom:1px solid #dde4e0;"+DF+"font-size:14px;color:#17201c;white-space:nowrap'>"+(withPrice?depLtr(fmt(lt)):"× "+x[1])+"</td></tr>"});
+ if(withPrice)rows+="<tr><td colspan='2' bgcolor='#e6f1eb' dir='rtl' style='background:#e6f1eb;padding:10px 8px;"+DF+"font-size:15px;font-weight:bold;color:#17201c;text-align:right'>الإجمالي</td><td bgcolor='#e6f1eb' align='left' style='background:#e6f1eb;padding:10px 8px;"+DF+"font-size:15px;font-weight:bold;color:#17201c;white-space:nowrap'>"+depLtr(fmt(tot))+"&nbsp;ريال</td></tr>";
+ return "<tr><td style='padding:10px 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' dir='rtl' style='border:1px solid #dde4e0;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden'>"+rows+"</table></td></tr>"}
+function depBox(bg,bd,inner){return "<tr><td style='padding:12px 22px 24px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border:1px solid "+bd+";border-radius:14px;border-collapse:separate;background:"+bg+"'><tr><td bgcolor='"+bg+"' align='center' dir='rtl' style='background:"+bg+";border-radius:14px;padding:16px;"+DF+"'>"+inner+"</td></tr></table></td></tr>"}
+function depBtn(href,txt){var G="#006937";return "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr><td bgcolor='"+G+"' align='center' style='background:"+G+";border-radius:12px;padding:13px 10px'><a href='"+href+"' dir='rtl' style='"+DF+"font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;display:block'>"+txt+"</a></td></tr></table>"}
+function depHello(name,dept,rest){return "<tr><td align='center' dir='rtl' style='padding:4px 26px 8px;"+DF+"font-size:15px;line-height:1.8;color:#17201c'>أهلًا "+depLtr(name)+"،<br>وصلنا طلب إدارة <b>"+depLtr(dept)+"</b>. "+rest+"</td></tr>"}
+function depAck(o){
+ var inner=depHello(o.by||"",o.to||"","عرض السعر مرفق PDF، وأول ما ترفع الدفع نجهز طلبك ونبلغك.")+depSteps(1)+depRows(o.S,true)+
+  depBox("#fff7e3","#E8C46A","<div style='font-size:16px;font-weight:bold;color:#17201c'>ارفع الدفع</div><div style='font-size:13px;color:#5d6b63;padding:4px 0 12px'>وصل التحويل البنكي، أو أمر الشراء برقمه وملفه</div>"+depBtn(DEP_BASE+"srr.html?pay=SRRNOX","ارفع الوصل أو أمر الشراء"));
+ return depShell("استلمنا طلبك",inner)}
+function depQuoteDoc(o,hp){var full=buildDoc(o,hp);o.qFill=Math.max(30,(6-o.S.length)*22);var q=quoteHtml(o);delete o.qFill;if(o.pay!=="تحويل")q=q.replace("100% advance payment by bank transfer to the account above before delivery.","Payment by PR/PO. Items are released after the PO is received.");return /<body[^>]*>[\s\S]*<\/body>/.test(full)?full.replace(/(<body[^>]*>)[\s\S]*(<\/body>)/,function(m,a,b){return a+q+b}):q}
+function depReady(h,L,NO){var items=(L||[]).map(function(l){return [String(l.ItemCode),+(l.IssuedQty!=null&&l.IssuedQty!==""?l.IssuedQty:l.ReqQty)||0]}).filter(function(x){return x[1]>0});
+ var place=h.ShortAddress?esc(h.ShortAddress):"المبنى الرئيسي (جدة) · "+depLtr("JEKA7382");
+ var info="<tr><td style='padding:10px 22px 0'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' dir='rtl' style='border:1px solid #dde4e0;border-radius:12px;border-collapse:separate;border-spacing:0'><tr><td width='34%' dir='rtl' style='padding:9px 12px;"+DF+"font-size:14px;color:#5d6b63;text-align:right'>مكان الاستلام</td><td dir='rtl' style='padding:9px 12px;"+DF+"font-size:14px;color:#17201c;text-align:right'><b>"+place+"</b></td></tr><tr><td dir='rtl' style='padding:9px 12px;"+DF+"font-size:14px;color:#5d6b63;text-align:right;border-top:1px solid #dde4e0'>الأصناف</td><td dir='rtl' style='padding:9px 12px;"+DF+"font-size:14px;color:#17201c;text-align:right;border-top:1px solid #dde4e0'><b>"+items.length+" أصناف · "+items.reduce(function(a,x){return a+x[1]},0)+" قطعة</b></td></tr></table></td></tr>";
+ var inner=depHello(String(h.RequestedBy||"").replace(/\s*\(.*\)$/,""),h.ToLoc||"","طلبك جاهز، وتقدر تستلمه في أي وقت خلال الدوام.")+depSteps(3)+info+depRows(items,false)+
+  depBox("#e6f1eb","#BFDCCB","<div style='font-size:16px;font-weight:bold;color:#006937'>رقم الطلب</div><div dir='ltr' style='font-size:15px;color:#17201c;padding-top:4px'>"+NO+"</div>");
+ return depShell("طلبك جاهز للاستلام",inner).split("SRRNOX").join(NO)}
 </script>
 <script>
 function qOver(inp,mx){inp.classList.remove("qover");void inp.offsetWidth;inp.classList.add("qover");var t=document.getElementById("qtip");if(!t){t=document.createElement("div");t.id="qtip";t.className="qtip";document.body.appendChild(t)}t.textContent=mx>0?"الحد الأقصى "+mx:"غير متوفر";var r=inp.getBoundingClientRect();t.style.left=(r.left+r.width/2+window.scrollX)+"px";t.style.top=(r.bottom+6+window.scrollY)+"px";t.hidden=false;clearTimeout(qOver._t);qOver._t=setTimeout(function(){t.hidden=true;inp.classList.remove("qover")},2500)}
