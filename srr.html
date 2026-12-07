@@ -158,7 +158,7 @@ img.th{cursor:zoom-in}#zoomBox{position:fixed;z-index:9999;display:none;backgrou
 .qover{border-color:#C0392B!important;background:#FDECEA!important;animation:qshk .35s}@keyframes qshk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.qtip{position:absolute;z-index:60;background:#C0392B;color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}.qtip:before{content:"";position:absolute;top:-5px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#C0392B}#list input[data-q]::placeholder{color:#9AA5A0;font-size:12px}.sz input[data-q]::placeholder{font-size:10px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<style id="deptTrim">.dmode label[for=mgrName],.dmode label[for=mgrEm],.dmode #mgrNote,.dmode #purpBox,.dmode #evtBox,.dmode label[for=why],.dmode .sec:has(.sech.soonh){display:none!important}</style>
+<style id="deptTrim">.dmode #deptGrid{align-items:start}.dmode #deptGrid>#ccBox{grid-column:auto!important}.dmode label[for=mgrName],.dmode label[for=mgrEm],.dmode #mgrNote,.dmode #purpBox,.dmode #evtBox,.dmode label[for=why],.dmode .sec:has(.sech.soonh){display:none!important}</style>
 <style id="docViewCss">.docview #typesCard,.docview #mainNote,.docview #promo{display:none!important}</style>
 <script id="docViewJs">if(/[?&](pay|mgr|adm|f)=/.test(location.search))document.documentElement.classList.add("docview");</script>
 </head>
@@ -960,7 +960,7 @@ $("opayNote").after($("bankBox"));
   if(typeof sum==="function")sum()};
  function deptLayout(){var card=$("frm").querySelector(".card"),g=$("deptGrid");if(!g){g=document.createElement("div");g.id="deptGrid";card.querySelector("h2").after(g)}
   var L=function(sel){return document.querySelector(sel)},pri=L("input[name=pri]").closest(".f");
-  [["label[for=by]",0],["label[for=payroll]",0],["label[for=tel]",0],["#emBox",0],["#ccBox",0],["label[for=loc]",0],["#snameBox",0],["label[for=mgrName]",0],["label[for=mgrEm]",0],["#mgrNote",1],["#daddrBox",1],["#opayWrap",1],["label[for=reqby]",0],[pri,0],["#route",1]].forEach(function(x){var e=typeof x[0]==="string"?L(x[0]):x[0];if(!e)return;e.classList.toggle("full",!!x[1]);e.style.gridColumn=x[1]?"1/-1":"";g.appendChild(e)});
+  [["label[for=by]",0],["label[for=payroll]",0],["label[for=tel]",0],["#snameBox",0],["#emBox",0],["#ccBox",0],["label[for=loc]",0],["label[for=mgrName]",0],["label[for=mgrEm]",0],["#mgrNote",1],["#daddrBox",1],["#opayWrap",1],["label[for=reqby]",0],[pri,0],["#route",1]].forEach(function(x){var e=typeof x[0]==="string"?L(x[0]):x[0];if(!e)return;e.classList.toggle("full",!!x[1]);e.style.gridColumn=x[1]?"1/-1":"";g.appendChild(e)});
   var sc=card.parentNode.querySelector(".scan");if(sc)sc.hidden=true;$("scodeBox").hidden=true;L("label[for=payroll]").firstChild.nodeValue="الرقم الوظيفي / Payroll no. (اختياري)";L("label[for=loc]").firstChild.nodeValue="الموقع / Location *"}
  document.querySelectorAll(".type").forEach(function(b){b.addEventListener("click",function(){DEPT=b.dataset.dept==="1";showRoute();if(DEPT)setTimeout(function(){$("frm").scrollIntoView({behavior:"smooth",block:"start"})},50)})});
  document.getElementById("opaySel").addEventListener("change",function(){showRoute()});
