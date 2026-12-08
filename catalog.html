@@ -59,7 +59,7 @@ h2 span{float:right;font-weight:400;font-size:12px;opacity:.85}
 @media (max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}@media (max-width:560px){.grid{grid-template-columns:1fr}}@media (max-width:760px){.page{padding:14px 12px}.bar input[type=search]{width:100%}}
 @media print{.bar{display:none}body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;padding:0}}
 .sz2{border-collapse:collapse;table-layout:fixed;width:100%;font-size:11px;font-family:"Segoe UI",Tahoma,sans-serif}
-.sz2 th{font-size:9px;color:#6a7b70;font-weight:600;text-align:center;padding:3px 1px;white-space:nowrap;overflow:hidden}
+.sz2 th{font-size:9px;color:#6a7b70;font-weight:600;text-align:center;padding:3px 4px;white-space:nowrap;overflow:hidden}
 .sz2 th.w{color:var(--gd);font-weight:700}
 .sz2 td{text-align:center;padding:3px 1px;border-top:1px solid #f0f3f1;white-space:nowrap}
 .sz2 td.s{font-weight:800;color:var(--g);cursor:pointer;text-align:left;padding-left:4px}
@@ -70,7 +70,7 @@ h2 span{float:right;font-weight:400;font-size:12px;opacity:.85}
 .sz2 .h1{background:#e8f5ec;color:#1e7a3e;font-weight:700}
 .sz2 .h2{background:#cfead7;color:#14592c;font-weight:800}
 .sz2 .ds{color:#c9d2cc}
-.sz2 col.cs{width:12%}.sz2 col.cw{width:20%}.sz2 th.w{overflow:visible;font-size:9.5px}
+.sz2 col.cs{width:8%}.sz2 col.cb{width:22%}.sz2 col.cw{width:13%}.sz2 th.w{overflow:visible;font-size:9.5px}.sz2 td,.sz2 th{padding-left:3px;padding-right:3px}
 </style></head><body>
 <div class="bar"><div class="in">
   <div class="live" id="live"><span class="dot" id="dot"></span>جاري تحميل الكميات…</div>
@@ -119,7 +119,7 @@ function vis(){var f=document.getElementById("q").value.trim().toLowerCase(),av=
 var OPEN=null,ALL=false;
 function cardH(it){var multi=it.v.length>1||it.v[0][0];var rows=it.v.map(function(v){var w=qW(v[1]);return "<tr><td class='s' title='"+esc(v[1])+"'>"+esc(multi?(v[0]||"-"):"•")+"</td><td class='bc' dir='ltr'>"+esc(v[1])+"</td><td><span class='wb"+(w>0?"":" z")+"'>"+w+"</span></td>"+SN.map(function(n){if(SOON[n[0]])return "<td class='ds' style='font-size:9px;color:#9a8a5a'>قريبًا</td>";var q=qSt(n[0],v[1]);return q>0?"<td class='"+(q>=10?"h2":"h1")+"'>"+q+"</td>":"<td class='ds'>–</td>"}).join("")+"</tr><tr class='cd'><td colspan='"+(SN.length+2)+"'>Code: "+esc(v[1])+"</td></tr>"}).join("");
   return "<div class='card'><div class='ph'>"+(it.im?"<img src='"+it.im+"' alt=''>":"<span style='font-size:9px;color:#aaa'>No image</span>")+"</div><div class='en'>"+esc(it.en)+"</div>"+(it.ar?"<div class='ar'>"+arH(it.ar)+"</div>":"")+
-    "<div class='pr'>"+(prOf(it)?"SAR "+prOf(it):"—")+"</div><table class='sz2'><colgroup><col class='cs'><col class='cw'></colgroup><tr><th></th><th class='bc' style='text-align:left;color:#8a9a90'>Barcode</th><th class='w'>المستودع</th>"+SN.map(function(n){return "<th>"+n[1]+"</th>"}).join("")+"</tr>"+rows+"</table></div>"}
+    "<div class='pr'>"+(prOf(it)?"SAR "+prOf(it):"—")+"</div><table class='sz2'><colgroup><col class='cs'><col class='cb'><col class='cw'></colgroup><tr><th></th><th class='bc' style='text-align:left;color:#8a9a90'>Barcode</th><th class='w'>المستودع</th>"+SN.map(function(n){return "<th>"+n[1]+"</th>"}).join("")+"</tr>"+rows+"</table></div>"}
 document.addEventListener("click",function(e){var s=e.target.closest(".sz2 td.s");if(s)s.parentNode.classList.toggle("op")});
 function secBody(items){var h="",ct=null;items.forEach(function(it){if(it.c!==ct){if(ct!==null)h+="</div>";ct=it.c;h+="<div class='csub'>"+CATN[ct]+" <small>"+CATE[ct]+"</small></div><div class='grid'>"}h+=cardH(it)});if(ct!==null)h+="</div>";return h}
 function secBar(s,n,cls){return "<button type='button' class='sh"+cls+"' data-s='"+esc(s)+"'><i>◂</i><b>"+esc(s)+"</b><span>"+n+" منتج</span></button>"}
