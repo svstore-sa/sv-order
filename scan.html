@@ -81,7 +81,8 @@ h2{font-size:18px;margin:6px 0 10px}
 .it img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px}
 .it .n{font-size:15px;line-height:1.35;font-weight:600}
 .it .ne{direction:ltr;text-align:right;color:var(--mu);font-size:13px;line-height:1.35;margin-top:2px}
-.it .p{color:var(--g);font-weight:700;font-size:14px}
+.it .p{color:light-dark(#C2410C,#FDBA74);font-weight:700;font-size:14px}
+.pill.pr b{color:light-dark(#C2410C,#FDBA74)}
 .it:focus-visible,.sz:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .cnt{color:var(--mu);font-size:13px;font-weight:400}
 .list .it img{width:72px;height:72px}
@@ -121,7 +122,7 @@ function show(i,j,src){
  r.innerHTML=`<div class="hd"><span>${src||'المنتج'}</span><span dir="ltr">${esc(v[1])}</span></div>
  <div class="bd"><img src="${p.im}" alt=""><div>
  <div class="ar">${esc(p.ar||p.en)}</div><div class="en">${esc(p.en)}</div>
- <div class="big"><span class="pill">المقاس <b>${esc(v[0]||'—')}</b></span><span class="pill">السعر <b>${fp(v[2])}</b> ريال</span></div>
+ <div class="big"><span class="pill">المقاس <b>${esc(v[0]||'—')}</b></span><span class="pill pr">السعر <b>${fp(v[2])}</b> ريال</span></div>
  <div class="bc">${esc(v[1])}</div>
  ${p.v.length>1?`<div class="sizes">${p.v.map((x,k)=>`<button class="sz${k===j?' on':''}" data-i="${i}" data-j="${k}">${esc(x[0]||'-')}</button>`).join('')}</div>`:''}
  </div></div>`;
