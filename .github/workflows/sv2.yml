@@ -2,7 +2,16 @@ name: SV Collection II sold
 on:
   schedule:
     - cron: '*/15 * * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: 'Salla order lines (JSON, from Power Automate)'
+        required: false
+        default: ''
+      orders:
+        description: 'Salla order statuses (JSON, from Power Automate)'
+        required: false
+        default: ''
 concurrency:
   group: sv2
   cancel-in-progress: true
@@ -23,6 +32,8 @@ jobs:
           POSMENA2_USER: ${{ secrets.POSMENA2_USER }}
           POSMENA2_PASS: ${{ secrets.POSMENA2_PASS }}
           POSMENA2_TENANCY: ${{ secrets.POSMENA2_TENANCY }}
+          SALLA_LINES: ${{ github.event.inputs.lines }}
+          SALLA_ORDERS: ${{ github.event.inputs.orders }}
         run: python tools/sv2_fetch.py
       - name: Save sv2.json
         run: |
