@@ -9,6 +9,8 @@ FROM = datetime.date(2026, 12, 1)          # SV Collection II arrived 8/12; star
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'sv2.json')
 CODES = set(json.load(open(os.path.join(HERE, 'sv2_codes.json'))))
+SKU = json.load(open(os.path.join(HERE, 'sv2_sku.json')))  # Salla SKU text -> barcode
+SKIP = ('ملغي', 'مسترجع', 'مرتجع', 'مرفوض', 'canceled', 'cancelled', 'refunded', 'restored')
 
 S = requests.Session()
 S.headers.update({'Abp.TenantId': os.environ.get('POSMENA2_TENANT_ID', '4109'),
@@ -67,6 +69,29 @@ def product_report(d1, d2):
     return out
 
 
+def salla():
+    """Salla lines + order statuses sent by Power Automate (SVSalla_OrdersPull) as workflow inputs."""
+    try:
+        lines = json.loads(os.environ.get('SALLA_LINES') or '[]')
+        orders = json.loads(os.environ.get('SALLA_ORDERS') or '[]')
+    except Exception as e:
+        print('salla input unreadable', type(e).__name__); return None
+    if not lines and not orders:
+        return None
+    st = {str(o.get('Title')): str(o.get('Status') or '') for o in orders}
+    out, skipped = {}, 0
+    for l in lines:
+        code = SKU.get(str(l.get('ItemCode') or '').strip())
+        if not code or code not in CODES:
+            continue
+        s = st.get(str(l.get('Title')), '')
+        if any(k in s.lower() for k in SKIP):
+            skipped += 1; continue
+        out[code] = out.get(code, 0) + (l.get('Qty') or 0)
+    print('salla lines', len(lines), 'orders', len(orders), 'counted units', sum(out.values()), 'skipped (cancelled/returned)', skipped)
+    return out
+
+
 def main():
     if not os.environ.get('POSMENA2_USER') or not os.environ.get('POSMENA2_PASS'):
         sys.exit('missing secrets POSMENA2_USER / POSMENA2_PASS')
@@ -80,7 +105,16 @@ def main():
     today = now.date()
     sold = product_report(FROM, today)
     tday = product_report(today, today)
-    stores = sorted({s for v in sold.values() for s in v})
+    sal = salla()
+    if sal is None and os.path.exists(OUT):  # scheduled run without Salla data: keep the last Salla numbers
+        try:
+            prev = json.load(open(OUT)).get('sold', {})
+            sal = {c: v['Salla'] for c, v in prev.items() if v.get('Salla')}
+        except Exception:
+            sal = {}
+    for c, q in (sal or {}).items():
+        sold.setdefault(c, {})['Salla'] = q
+    stores = sorted({s for v in sold.values() for s in v}, key=lambda x: (x == 'Salla', x))
     data = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'from': FROM.isoformat(), 'stores': stores,
             'sold': sold, 'today': {c: sum(v.values()) for c, v in tday.items()}}
     json.dump(data, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
