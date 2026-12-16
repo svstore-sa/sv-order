@@ -30,7 +30,8 @@ details.g>summary::after{content:"";flex:none;width:34px;height:34px;border-radi
 details.g[open]>summary::after{transform:rotate(180deg)}
 details.sec>summary{padding:16px 16px}details.sec>summary::after{width:42px;height:42px;background-size:26px}
 .q{display:inline-block;min-width:40px;padding:5px 10px;border-radius:9px;font-weight:700;font-size:13px;line-height:1}
-.q.wh{background:#14532D;color:#fff}.q.sx{background:#DBEAFE;color:#1E40AF}.q.st{background:#DCFCE7;color:#166534}.q.sm{background:var(--navy);color:#fff}
+.q.wh{background:#14532D;color:#fff}.tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}.tri{padding:0 14px 10px}.trr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.trr small{display:block;color:var(--mut);font-size:12px}.trn{color:var(--mut);font-size:12px;margin-top:6px}
+.q.sx{background:#DBEAFE;color:#1E40AF}.q.st{background:#DCFCE7;color:#166534}.q.sm{background:var(--navy);color:#fff}
 .q.rm{background:light-dark(#F3F4F6,#2A2F38);color:var(--ink)}.q.ng{background:#FEE2E2;color:#B91C1C}.q.z0{background:light-dark(#F3F4F6,#2A2F38);color:var(--mut);font-weight:500}
 .note{color:var(--mut);font-size:12px;margin:14px 2px}
 </style></head><body>
@@ -38,7 +39,6 @@ details.sec>summary{padding:16px 16px}details.sec>summary::after{width:42px;heig
 <main>
 <div class="kpis">
 <div class="k"><span>Received (warehouse)</span><b id="kR">—</b></div>
-<div class="k"><span>Sent to Salasa (Salla stock)</span><b id="kX">—</b></div>
 <div class="k"><span>Sold</span><b id="kS">—</b></div>
 <div class="k"><span>Remaining (excl. Salasa)</span><b id="kL">—</b></div>
 <div class="k"><span>Sell-through</span><b id="kP">—</b></div>
@@ -46,6 +46,10 @@ details.sec>summary{padding:16px 16px}details.sec>summary::after{width:42px;heig
 </div>
 <div class="bar"><input id="q" placeholder="Search by name or barcode…"><span id="chips"></span></div>
 <div id="list"></div>
+<details class="g sec tr2"><summary>Transfers<span class="s">out of the warehouse</span></summary><div class="tri">
+<div class="trr"><span><b>Salasa (Salla online)</b><small>STR-2026-0010 · 09/12/2026</small></span><span class="q sx" id="kX">—</span></div>
+<div class="trr"><span><b>SV JEDDAH store</b><small>STR-2026-0014 · 14/12/2026</small></span><span class="q st">324</span></div>
+<div class="trn">Remaining = Received − Salasa − store sales. Salla sales come out of the Salasa stock.</div></details>
 <p class="note">Units only, from POSMena (all stores), refreshed about every 15 minutes. Returns are netted out. Received = quantity actually received in the warehouse (GRN-2026-0009). Salasa = sent to the Salasa warehouse for Salla (STR-2026-0010). Remaining = Received − Salasa − store sales (warehouse + stores). Salla = online orders, sold from the Salasa stock (cancelled/returned excluded).</p>
 </main>
 <script>
@@ -69,8 +73,8 @@ function render(){
  const cols=store?[store]:D.stores;
  const card=(p,only)=>{let ps_=0,pr=0,pl=0;p.v.forEach(v=>{ps_+=soldOf(v[1]);pr+=v[2];pl+=rem(v)});
    return `<div class="p"><img loading="lazy" src="${p.im}" alt=""><div><h3>${p.en}</h3><div class="en">${p.ar}${p.g?' · '+(G[p.g]||p.g):''}</div><div class="tot">Sold <b>${f(ps_)}</b> · Received ${f(pr)} · Remaining ${f(pl)}</div></div>
-   <div class="tw"><table><tr><th>Size</th><th>Barcode</th><th>Received</th><th>Salasa</th>${cols.map(s=>`<th>${nm(s)}</th>`).join('')}<th>Total sold</th><th>Remaining</th></tr>`+
-   p.v.filter(v=>!only||soldOf(v[1])>0).map(v=>{const s=D.sold[v[1]]||{},t=soldOf(v[1]),l=rem(v);return `<tr><td>${v[0]}</td><td class="bc">${v[1]}</td><td>${pill(v[2],'wh')}</td><td>${pill(v[3],'sx')}</td>${cols.map(c=>`<td>${pill(s[c],'st')}</td>`).join('')}<td>${pill(t,'sm')}</td><td>${pill(l,l<0?'ng':'rm')}</td></tr>`}).join('')+
+   <div class="tw"><table><tr><th>Size</th><th>Barcode</th><th>Received</th>${cols.map(s=>`<th>${nm(s)}</th>`).join('')}<th>Total sold</th><th>Remaining</th></tr>`+
+   p.v.filter(v=>!only||soldOf(v[1])>0).map(v=>{const s=D.sold[v[1]]||{},t=soldOf(v[1]),l=rem(v);return `<tr><td>${v[0]}</td><td class="bc">${v[1]}</td><td>${pill(v[2],'wh')}</td>${cols.map(c=>`<td>${pill(s[c],'st')}</td>`).join('')}<td>${pill(t,'sm')}</td><td>${pill(l,l<0?'ng':'rm')}</td></tr>`}).join('')+
    `</table></div></div>`};
  const all=Object.values(groups).flat();
  const soldP=all.filter(p=>p.v.some(v=>soldOf(v[1])>0)).sort((a,b)=>b.v.reduce((x,v)=>x+soldOf(v[1]),0)-a.v.reduce((x,v)=>x+soldOf(v[1]),0));
