@@ -1,0 +1,34 @@
+name: SV Collection II sold
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: sv2
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests
+      - name: Pull sold units from POSMena
+        env:
+          POSMENA2_USER: ${{ secrets.POSMENA2_USER }}
+          POSMENA2_PASS: ${{ secrets.POSMENA2_PASS }}
+          POSMENA2_TENANCY: ${{ secrets.POSMENA2_TENANCY }}
+        run: python tools/sv2_fetch.py
+      - name: Save sv2.json
+        run: |
+          git config user.name "sv2-bot"
+          git config user.email "sv2-bot@users.noreply.github.com"
+          git add sv2.json
+          git commit -q -m "SV Collection II sold update" || exit 0
+          git pull -q --rebase || true
+          git push -q
