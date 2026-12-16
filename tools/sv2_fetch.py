@@ -1,0 +1,91 @@
+"""SV Collection II: total units sold per barcode per store (new POSMena), written to sv2.json.
+Runs in GitHub Actions every ~15 min. Credentials only from secrets POSMENA2_USER / POSMENA2_PASS (never printed).
+Quantities only - no money - because the page is public."""
+import os, sys, json, time, datetime
+import requests
+
+API2 = 'https://food-api.posmena.com'
+FROM = datetime.date(2026, 12, 1)          # SV Collection II arrived 8/12; start of the new POSMena
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'sv2.json')
+CODES = set(json.load(open(os.path.join(HERE, 'sv2_codes.json'))))
+
+S = requests.Session()
+S.headers.update({'Abp.TenantId': os.environ.get('POSMENA2_TENANT_ID', '4109'),
+                  'Content-Type': 'application/json', 'Accept': 'application/json'})
+
+
+def utc(d, end=False):
+    t = datetime.datetime(d.year, d.month, d.day, 23, 59, 59) if end else datetime.datetime(d.year, d.month, d.day)
+    return (t - datetime.timedelta(hours=3)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+
+
+def call(path, body, params, tries=5):
+    err = ''
+    for t in range(tries):
+        if t:
+            time.sleep(min(8, 2 ** t))
+        try:
+            r = S.post(API2 + '/api/services/app/' + path, params=params, json=body, timeout=240)
+            if r.status_code == 200:
+                return r.json()['result']
+            err = str(r.status_code)
+        except Exception as e:
+            err = type(e).__name__
+    sys.exit(f'{path} failed: {err}')
+
+
+def rows_of(o):
+    if isinstance(o, dict):
+        if isinstance(o.get('itemsByMenuItem'), list):
+            return o['itemsByMenuItem']
+        for v in o.values():
+            x = rows_of(v)
+            if x:
+                return x
+    if isinstance(o, list):
+        if o and isinstance(o[0], dict) and 'productCode' in o[0]:
+            return o
+        for v in o:
+            x = rows_of(v)
+            if x:
+                return x
+    return []
+
+
+def product_report(d1, d2):
+    r = call('Reports/ProductReportFB', {'isEndOfDay': True, 'from': utc(d1), 'to': utc(d2, True)},
+             {'pageNumber': 0, 'pageSize': 50000})
+    out = {}
+    for x in rows_of(r):
+        code = str(x.get('productCode') or '').strip()
+        if code not in CODES:
+            continue
+        st = (x.get('storeName') or '').strip() or '?'
+        out.setdefault(code, {}).setdefault(st, 0)
+        out[code][st] += x.get('totalCount') or 0
+    return out
+
+
+def main():
+    if not os.environ.get('POSMENA2_USER') or not os.environ.get('POSMENA2_PASS'):
+        sys.exit('missing secrets POSMENA2_USER / POSMENA2_PASS')
+    body = {'userNameOrEmailAddress': os.environ['POSMENA2_USER'], 'password': os.environ['POSMENA2_PASS'],
+            'rememberClient': False, 'tenancyName': os.environ.get('POSMENA2_TENANCY') or 'SAUDIA_GROUP'}
+    r = S.post(API2 + '/api/TokenAuth/Authenticate', json=body, timeout=60)
+    if r.status_code != 200 or not r.json().get('success'):
+        sys.exit(f'LOGIN FAILED status={r.status_code}')
+    S.headers['Authorization'] = 'Bearer ' + r.json()['result']['accessToken']
+    now = datetime.datetime.utcnow() + datetime.timedelta(hours=3)
+    today = now.date()
+    sold = product_report(FROM, today)
+    tday = product_report(today, today)
+    stores = sorted({s for v in sold.values() for s in v})
+    data = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'from': FROM.isoformat(), 'stores': stores,
+            'sold': sold, 'today': {c: sum(v.values()) for c, v in tday.items()}}
+    json.dump(data, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('codes sold', len(sold), 'units', sum(sum(v.values()) for v in sold.values()),
+          'today', sum(data['today'].values()), 'stores', stores)
+
+
+main()
