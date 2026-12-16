@@ -69,11 +69,20 @@ def product_report(d1, d2):
     return out
 
 
+def dec(v):
+    """Power Automate sends the JSON base64-encoded (ASCII-safe); plain JSON also accepted."""
+    v = (v or '').strip()
+    if not v or v[:1] in '[{':
+        return v
+    import base64
+    return base64.b64decode(v).decode('utf-8')
+
+
 def salla():
     """Salla lines + order statuses sent by Power Automate (SVSalla_OrdersPull) as workflow inputs."""
     try:
-        lines = json.loads(os.environ.get('SALLA_LINES') or '[]')
-        orders = json.loads(os.environ.get('SALLA_ORDERS') or '[]')
+        lines = json.loads(dec(os.environ.get('SALLA_LINES')) or '[]')
+        orders = json.loads(dec(os.environ.get('SALLA_ORDERS')) or '[]')
     except Exception as e:
         print('salla input unreadable', type(e).__name__); return None
     if not lines and not orders:
