@@ -638,7 +638,7 @@ $("go").addEventListener("click",function(){
   subj=d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"");if(o.k==="in"&&/^مرتجع من /.test(o.from||""))subj="🔄 تحويل من متجر "+String(o.from).replace("مرتجع من ","")+" إلى المستودع الرئيسي – SRRNOX";
   var HP="";headPng(d).then(function(hp){HP=hp;
     var IC={out:"📦",move:"🔄",req:"🛍",in:"📥"};var teams=IC[o.k]+" "+d.ar+" SRRNOX – من "+o.from+" إلى "+o.to+" – "+o.S.length+" أصناف"+(o.pri==="Urgent"&&o.k!=="in"?" – عاجل":"")+(o.k==="req"?" – المستلم: "+o.rcv:" – مقدم الطلب: "+o.by)+(GRNIMG?(o.k==="in"?" – مرفق فاتورة المورد":" – فيه مرفقات"):"")+(o.paid?" – مدفوع، مرفق فاتورة البيع":"");
-    var DEP=DEPT&&o.k==="out";var body={mgrMail:(o.loan&&AP&&window.loanMgr)?loanMgr(o):"",teams:teams,prefix:DEP?"DEP":d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:DEP?"استلمنا طلبك SRRNOX":AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:DEP?depAck(o):AP?withQuote(ackMail(o),o):buildMail(o),doc:DEP?depQuoteDoc(o,hp):withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
+    var DEP=DEPT&&o.k==="out";var LM=(function(){try{return (o.loan&&AP&&window.loanAll)?loanAll(o):""}catch(e){return ""}})();if(LM)item.LMail=LM;var body={mgrMail:"",teams:teams,prefix:DEP?"DEP":d.pre,to:(function(){var a=(AP?[o.em]:[r.to,r.cc,o.em]).concat(o.cc),seen={};return a.filter(function(x){x=(x||"").toLowerCase();if(!x||seen[x])return false;seen[x]=1;return true}).join(";")})(),cc:o.cc.join(";"),subject:DEP?"استلمنا طلبك SRRNOX":AP?"استلمنا طلبك – "+d.ar+" SRRNOX":subj,mail:DEP?depAck(o):AP?withQuote(ackMail(o),o):buildMail(o),doc:DEP?depQuoteDoc(o,hp):withQuote(buildDoc(o,hp),o),item:(AP?(item.WHDoc=withQuote(buildDoc(o,hp),o),item):item),lines:lines};
     if(!FLOW)return new Response(JSON.stringify({no:d.pre+"-2026-0001 (معاينة)"}),{status:200});
     return fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }).then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json().catch(function(){return {}})}).then(function(j){
@@ -1474,6 +1474,16 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
    msg:"السلام عليكم"+(h.RequestedBy?" <b>"+esc(h.RequestedBy)+"</b>":"")+"،<br>طلب الإعارة "+Lr(esc(NO))+" وقف عند <b>"+who+"</b>"+(by?" ("+esc(by)+")":"")+"، وما راح يكمل. ما انخصم شي من الرصيد.",
    S:S,A:null,tq:tq,back:true,note:"<b>سبب الرفض:</b> "+(why?esc(why):"لم يُذكر سبب"),
    btns:btn(BASE+"srr.html","قدّم طلب جديد"),sub:"تقدر تعدّل الطلب وتقدّمه من جديد"})};
+ /* كل إيميلات الإعارة الصفراء جاهزة وقت الإرسال – يرسلها SVLoan_Chain (23/12) */
+ window.loanAll=function(o){var dest=o.loanDest||o.to,fa=loc(o.from),rd=String(o.loanRet||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  var h={Title:"SRRNOX",FromLoc:o.from,ToLoc:dest,MgrName:o.mgr||"",RequestedBy:o.by||"",Reason:o.why||"",Notes:rd?"ترجع قبل "+rd[3]+"/"+rd[2]+"/"+rd[1]:(o.loanRet?"ترجع قبل "+o.loanRet:"")};
+  var L=o.S.map(function(x){return {ItemCode:x[0],ReqQty:x[1]}});
+  var rej=loanRej(h,L,"mgr","WHYX","BYX").split("المدير المباشر").join("STAGEX");
+  var info=bp({head:"HEADX",a:fa,b:["LOAN",dest],no:"SRRNOX",
+   f:[["رقم الطلب",Lr("SRRNOX")],["مقدم الطلب",esc(o.by||"")],["القطع",o.tq],["ترجع قبل",o.loanRet?Lr(o.loanRet):"—","#A32D2D"]],
+   msg:"السلام عليكم <b>"+esc(o.by||"")+"</b>،<br>MSGX",S:o.S,A:null,tq:o.tq,back:true,
+   note:"🔁 إعارة: القطع ترجع لنفس المكان"+(o.loanRet?" قبل <b>"+Lr(o.loanRet)+"</b>":"")+".",btns:"",sub:""});
+  return JSON.stringify({mgr:loanMgr(o),adm:loanAdm(h,L),rej:rej,info:info,wh:loanMail(o)})};
  var _ack=ackMail;ackMail=function(o){return (o&&o.loan)?loanAck(o):_ack.apply(this,arguments)};
  var _bm=buildMail;buildMail=function(o){return (o&&(o.loan||o.loanBack))?loanMail(o):_bm.apply(this,arguments)};
 })();
