@@ -1344,5 +1344,98 @@ function qOver(inp,mx){inp.classList.remove("qover");void inp.offsetWidth;inp.cl
 (function(){function deco(){var L=document.getElementById("list");if(!L)return;L.querySelectorAll("input[data-q]").forEach(function(inp){var i=byCode[inp.getAttribute("data-q")];if(!i)return;if(K!=="in"){var mx=Math.max(0,+avA(i)||0);inp.max=mx;inp.placeholder=mx>0?"حتى "+mx:"—"}else{inp.removeAttribute("max");inp.placeholder=""}})}
 var L=document.getElementById("list");if(L&&window.MutationObserver){new MutationObserver(function(){deco()}).observe(L,{childList:true,subtree:false})}deco();document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".type"))setTimeout(deco,50)})})();
 </script>
+<script>
+/* ===== إعارة (ترجع) v2 — من المستودع أو المتاجر + إيميل بالتصميم العصري (23/12/2026) ===== */
+(function(){
+ window.LOAN=false;var kout=$("k-out");if(!kout)return;
+ var PURP="إعارة — ترجع بعد الاستخدام",RET="مرتجع إعارة",WHM="Main Warehouse (WH-M)",BASE="https://svstore-sa.github.io/sv-order/";
+ var ps=$("purp");if(ps&&![].some.call(ps.options,function(o){return o.value===PURP})){var o=document.createElement("option");o.textContent=PURP;o.value=PURP;ps.appendChild(o)}
+ var is=$("inSrc");if(is&&![].some.call(is.options,function(o){return o.value===RET})){var o2=document.createElement("option");o2.textContent=RET+" (رجّع قطع إعارة)";o2.value=RET;is.insertBefore(o2,is.options[1]||null)}
+ /* بطاقة الإعارة */
+ var kb=document.createElement("button");kb.type="button";kb.className="type";kb.id="k-loan";kb.dataset.k="out";kb.dataset.loan="1";
+ kb.innerHTML="<b>إعارة (ترجع)</b><span>المستودع أو المتجر ← تصوير أو فعالية ← ترجع</span>";
+ var wo=$("k-wo");(wo||kout).parentNode.insertBefore(kb,wo?wo.nextSibling:kout.nextSibling);
+ var box=document.createElement("div");box.className="grid";box.id="loanBox";box.hidden=true;
+ var opts="<option value='"+WHM+"'>المستودع الرئيسي (WH-M)</option>"+STORES.map(function(s){return "<option value='"+esc(s)+"'>"+esc(lbl(s))+"</option>"}).join("");
+ box.innerHTML="<div style='grid-column:1/-1;background:#EEF5FB;border:1px solid #B5D4F4;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7'>🔁 <b>إعارة:</b> القطع تطلع وترجع بعد الاستخدام. الرصيد ينقص وقت الصرف ويرجع لما تتأكد الإعادة. اللي ما يرجع ينسجل نقص.</div>"+
+  "<label class='f' for='loanFrom'>تطلع من / Loan from *<select id='loanFrom'>"+opts+"</select></label>"+
+  "<label class='f' for='loanRet'>تاريخ الإرجاع المتوقع / Return by *<input type='date' id='loanRet'></label>";
+ var anchor=$("whyWrap");if(anchor)anchor.parentNode.insertBefore(box,anchor);
+ /* رقم طلب الإعارة في التوريد */
+ var lnb=document.createElement("label");lnb.className="f";lnb.htmlFor="loanNo";lnb.id="loanNoBox";lnb.hidden=true;
+ lnb.innerHTML="رقم طلب الإعارة / Loan request no. *<input id='loanNo' dir='ltr' placeholder='SRR-2026-0043' autocomplete='off'>";
+ if(is&&is.parentNode)is.parentNode.after(lnb);
+ function LS(){if(!(LOAN&&K==="out"))return "";var v=$("loanFrom").value;return v===WHM?"":v}
+ function isRet(){return K==="in"&&is&&is.value===RET}
+ /* تحويل دوال الرصيد والمسار لما تكون الإعارة من متجر */
+ var _avA=avA;avA=function(i){var s=LS();return s?sq(s,i):_avA(i)};
+ var _hasB=hasB;hasB=function(){return LS()?false:_hasB()};
+ var _labA=labA;labA=function(){return LS()?"رصيد المتجر":_labA()};
+ var _from=fromLoc;fromLoc=function(){return LS()||_from()};
+ var _route=routeOf;routeOf=function(){var s=LS();if(s)return s==="SV JEDDAH"?{to:"msblzahrani@saudia.com",cc:ME}:{to:ME,cc:""};return _route()};
+ var h2=document.querySelector("#frm h2"),h2Old=h2?h2.textContent:"";
+ function ui(){var on=LOAN&&K==="out";box.hidden=!on;kb.setAttribute("aria-pressed",on);if(on)kout.setAttribute("aria-pressed","false");
+  if(ps){if(on){ps.value=PURP;ps.disabled=true}else{ps.disabled=false;if(ps.value===PURP)ps.value=""}}
+  var g=$("go");if(g&&!busy)g.textContent=on?"إرسال طلب الإعارة":"إرسال الطلب";
+  if(h2)h2.textContent=on?"بيانات الإعارة":h2Old;
+  lnb.hidden=!isRet();var wsel=$("whsel");if(wsel&&wsel.parentNode)wsel.parentNode.style.display=on?"none":"";if(on&&typeof isSal==="function"&&isSal()){var r0=document.querySelector("#whsel input");if(r0){r0.checked=true;r0.dispatchEvent(new Event("change",{bubbles:true}))}}
+  if(on){var s=LS(),nmS=s?lbl(s):"المستودع";$("hTitle").textContent="إعارة (ترجع)";$("hSub").textContent=nmS+" ← تصوير أو فعالية ← ترجع لنفس المكان";
+   $("route").innerHTML="مسار الطلب: <b>مديرك المباشر</b> ← <b>"+esc(s?"المتجر ("+s+")":"المستودع")+" يصرف</b> ← <b>ترجع للمكان نفسه</b>"}}
+ window.loanUI=ui;
+ document.querySelectorAll(".type").forEach(function(b){if(b!==kb)b.addEventListener("click",function(){LOAN=false;setTimeout(ui,0)})});
+ kb.addEventListener("click",function(){kout.click();DEPT=false;LOAN=true;ui();try{render()}catch(e){}setTimeout(ui,0);setTimeout(function(){$("frm").scrollIntoView({behavior:"smooth",block:"start"})},60)});
+ $("loanFrom").addEventListener("change",function(){ui();try{render()}catch(e){}});
+ if(is)is.addEventListener("change",function(){setTimeout(ui,0)});
+ var _sr=showRoute;showRoute=function(){var r=_sr.apply(this,arguments);ui();return r};
+ function d8s(v){var p=String(v||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
+ var _col=collect;collect=function(){var o=_col.apply(this,arguments);
+  if(LOAN&&K==="out"){o.purp=PURP;o.loan=true;o.loanRet=d8s($("loanRet").value);o.loanDest=o.to;
+   o.notes=("🔁 إعارة — ترجع"+(o.loanRet?" قبل "+o.loanRet:"")+(o.notes?"\n"+o.notes:""));
+   var s=LS();if(s){o.k="req";o.from=s;o.dept=(o.by||"")+" – "+o.loanDest;o.to=o.dept;o.rcv=o.rcv||o.by;o.rcvTel=o.rcvTel||o.tel;o.dlv="استلام من "+lbl(s);o.scode=o.scode||"إعارة";o.hasB=false;o.labA="Store stock";o.labAar="رصيد المتجر";o.oship=false}}
+  if(isRet()){o.loanBack=true;o.loanNo=($("loanNo").value||"").trim().toUpperCase();o.from=RET+" "+o.loanNo;o.notes="🔁 مرتجع إعارة "+o.loanNo+(o.notes?"\n"+o.notes:"")}
+  return o};
+ $("go").addEventListener("click",function(e){var m=$("msg"),stop=function(t,f){e.stopImmediatePropagation();e.preventDefault();if(m)m.textContent=t;$(f).focus()};
+  if(LOAN&&K==="out"&&!$("loanRet").value)return stop("اكتب تاريخ الإرجاع المتوقع.","loanRet");
+  if(isRet()&&!/^[A-Z]{3}-\d{4}-\d{4}$/i.test(($("loanNo").value||"").trim()))return stop("اكتب رقم طلب الإعارة، مثل SRR-2026-0043.","loanNo")},true);
+ /* ===== الإيميل العصري ===== */
+ var G="#0E6B43",MU="#6B7A72",LN="#EEF1EF";
+ var IMF={};"10000124,10100001,1010101032501,1010101032503,1010201032501,1010301032501,1010301032503,1010401032501,10200002,1020102022508,1020202022508,1020302022508,10300003,1030101032504,1030301032504,10400004,1040101032502,1040101032505,1040101032509,1040201032502,1040301032502,1040301032505,1040301032509,1040401032502,1050101032506,1050101032510,1050301032506,1050301032510,1050401032511,1060101032507,1060301032507,1060401032507,11000010,11200012,11600016,1180401032526,1190401032527,12000020,12300023,12700027,13100031,13200034,13200035,13200037,13200039,13300033,13400034,13600036,14000040,14200042,14300044,14400044,14500045,14600046,14800048,14900049,15000050,15100051,15700057,15800058,15900059,16400064,16600066,16800068,16900069,17100071,17300073,17600076,17800078,17900079,18000080,19100091,19200092,19300093,19400094,19700097,19800098,19900099,20000101,20000102,20000103,20000104,20000105,20000106,20000107,20000114,20000115,20000116,20000119,20000122,20000125,20000126,20000127,20000128,20000131,20000133,20000134,20000135,20000136,20000137,20000138,20000151".split(",").forEach(function(c){IMF[c]="img/sv-img-1/"+c+".jpg"});"20000139,20000140,20000143,20000144,20000145,20000146,20000154,20000158,20000159,20000161,20000162,20000163,2070407032512,2070408032513,2070507032512,2070508032513,2070609032513,2081010032515,2091010032514,2100110032516,2100310032516,2150210032522,2150210032523,2160910032525,2170110032524,2170310032524,2170410032524,2201010032528,2220210032530,2220210032531,2220410032532,2663320131003,2664320121003,2665318191003,2666318201003,2667318191003,2668533191003,2669533201003,2670533191003,3110210032518,3110410032517,3120110032519,3120310032519,3130110032520,3130310032520,3140110032521,3140410032521,4067902592824,4069988634061,4069988657077,4069988664846,4069988668622,sal-abaya,sal-dress-gradient".split(",").forEach(function(c){IMF[c]="sv-img-2/"+c+".jpg"});"10900009,111066,11400014,11500015,11900019,12500025,12800028,15200052,15300053,15400054,15500055,15600056,16000060,16700067,17000070,17400074,17500075,19000090,19500095,20000108,20000129,20000130,20000164,20000165".split(",").forEach(function(c){IMF[c]="sv-img-3/"+c+".jpg"});"11100011,12400024,14300043,14700047,19600096,20000167,20000168,20000169".split(",").forEach(function(c){IMF[c]="sv-img-4/"+c+".jpg"});"2601126030101,2602107030101,2603126030102,2604107030102,2605126170102,2606107170102,2607126180102,2608107180102,2611101140102,2612101150102,2613101140101,2614101150101,2615109140101,2616109150101,2617127010102,2618127030102,2619127110102,2620101160102,2621101160101,2622101160102,2623101160102,2624101160102,2625101160102,2626101160102,2627101120102,2628101120102,2629101120102,2630101120102,2631101120102,2632101160101,2633101160101,2634101160101,2635101160101,2636101160101,2637101120101,2638101120101,2639101120101,2640101120101,2641101120101,2642109160103,2643109160103,2644109160103,2645109160103,2646109160103,2647109120103,2648109120103,2649109120103,2650109120103,2651109120103,2655329131003,2656330131003,2657329121003,2658332131003,2659332131003,2660332131003,2661332131003,2662332131003".split(",").forEach(function(c){IMF[c]="sv-img-5/"+c+".jpg"});function imgU(c){var k=IMF[c]?c:"";if(!k){var i=byCode[c];if(i){var g=grpKey(i),m=ITEMS.find(function(x){return IMF[x[0]]&&grpKey(x)===g});k=m?m[0]:""}}if(k)return BASE+IMF[k];var v=(typeof IM!=="undefined"&&IM[c])||"";return /^data:/.test(v)?"":(v?BASE+v:"")}
+ function pill(t,bg,fg){return "<span style='background:"+bg+";color:"+fg+";border-radius:20px;padding:4px 12px;font-size:12px;display:inline-block'>"+t+"</span>"}
+ function track(n){var st=["طلب","صرف","إرجاع"],h="<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr>";
+  st.forEach(function(t,i){var done=i<n,cur=i===n;h+="<td align='center' style='width:1%;white-space:nowrap'>"+pill(t,done?G:cur?"#E8F1EC":"#F2F4F3",done?"#ffffff":cur?G:"#8A968F")+"</td>";
+   if(i<2)h+="<td style='padding:0 6px'><div style='height:2px;background:"+(i<n?G:"#E1E6E3")+";line-height:2px;font-size:0'>&nbsp;</div></td>"});return h+"</tr></table>"}
+ function tile(l,v,bg,fl,fv){return "<td style='padding:4px'><div style='background:"+(bg||"#F6F8F7")+";border-radius:12px;padding:10px 12px'><div style='font-size:12px;color:"+(fl||MU)+"'>"+l+"</div><div style='font-size:19px;font-weight:bold;color:"+(fv||"#14211A")+";margin-top:2px'>"+v+"</div></div></td>"}
+ function rowsOf(o){var h="";o.S.forEach(function(s,k){var it=byCode[s[0]],u=imgU(s[0]),a=o.A?o.A[s[0]]:null,sh=!o.loanBack&&a!=null&&s[1]>a;
+  h+="<tr><td style='padding:8px 0;border-bottom:1px solid "+LN+";width:56px'>"+(u?"<img src='"+u+"' width='48' height='48' alt='' style='display:block;width:48px;height:48px;object-fit:contain;border-radius:10px;background:#F6F8F7'>":"<div style='width:48px;height:48px;border-radius:10px;background:#F6F8F7'></div>")+"</td>"+
+   "<td style='padding:8px 10px;border-bottom:1px solid "+LN+"'><div style='font-size:14px;font-weight:bold;color:#14211A'>"+esc(it[2]||it[1])+"</div><div style='font-size:12px;color:#8A968F'>"+(it[3]?esc(it[3])+" · ":"")+"<span dir='ltr'>"+it[0]+"</span>"+(sh?" · <span style='color:#B3261E'>المتوفر "+a+"</span>":"")+"</div></td>"+
+   "<td align='left' style='padding:8px 0;border-bottom:1px solid "+LN+";white-space:nowrap'><span style='background:"+(sh?"#FCEBEB":"#E8F1EC")+";color:"+(sh?"#791F1F":G)+";border-radius:8px;padding:4px 10px;font-weight:bold;font-size:14px'>×"+s[1]+"</span></td></tr>"});return h}
+ function kv(l,v){return v?"<tr><td style='padding:6px 0;font-size:12px;color:"+MU+";width:34%;vertical-align:top'>"+l+"</td><td style='padding:6px 0;font-size:14px;color:#14211A'>"+v+"</td></tr>":""}
+ function loanMail(o){
+  var back=!!o.loanBack,url=BASE+"srr.html?f=SRRNOX",fromS=back?o.loanNo:o.from,place=o.from===WHM?"المستودع":"المتجر";
+  var L=function(t){return "<span dir='ltr' style='unicode-bidi:embed'>"+t+"</span>"};
+  var head=back?"القطع رجعت من الإعارة":"طلب إعارة جديد",sub=back?L("SRRNOX")+" · مرتجع إعارة "+L(esc(o.loanNo)):L("SRRNOX")+" · "+esc(o.by)+" · "+esc(o.loanDest||o.to);
+  var btn=back?"تأكيد استلام الإرجاع":"تأكيد صرف الإعارة",note=back?"تنضاف الكميات الراجعة للرصيد بعد التأكيد. اللي ما رجع يتسجل نقص بعد موافقة هاني.":"تنخصم الكميات من رصيد "+place+" بعد التأكيد.";
+  var who=back?"مطلوب من المستودع: عدّ القطع الراجعة واضغط الزر وأكّد الكميات.":"مطلوب من "+(o.from===WHM?"المستودع":"المتجر <b>"+esc(o.from)+"</b>")+": جهّز القطع وسلّمها، واضغط الزر واكتب الكميات المصروفة فعلاً.";
+  var tiles=back?tile("رجعت",o.tq,"#EAF3DE","#3B6D11","#27500A")+tile("الأصناف",o.S.length)+tile("إلى","WH-M"):tile("القطع",o.tq)+tile("ترجع قبل",o.loanRet?L(o.loanRet):"—")+tile("من",esc(o.from===WHM?"WH-M":o.from));
+  var info=kv("الغرض",esc(o.purp||PURP)+(o.evt?" – "+esc(o.evt):""))+kv("السبب",esc(o.why))+kv("الجهة",esc(o.loanDest||""))+kv("مقدم الطلب",esc(o.by)+(o.payroll?" · "+L(esc(o.payroll)):""))+kv("التواصل",(o.tel?L(esc(o.tel))+" · ":"")+L(esc(o.em)))+kv("ملاحظات",esc(o.notes||"").replace(/\n/g,"<br>"));
+  var h="<div dir='rtl' style='background:#F2F4F3;padding:20px 10px'><table role='presentation' cellpadding='0' cellspacing='0' border='0' align='center' style='width:100%;max-width:560px;background:#ffffff;border-radius:18px;border-collapse:separate'>"+
+   "<tr><td style='padding:20px 22px 8px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr><td align='right'><img src='"+BASE+"sv-logo.png' height='32' alt='SV Store' style='display:block;height:32px'></td><td align='left'>"+pill(back?"إرجاع":"إعارة",back?"#EAF3DE":"#EEF5FB",back?"#27500A":"#0C447C")+"</td></tr></table></td></tr>"+
+   "<tr><td style='padding:4px 22px 0'><div style='font-size:22px;font-weight:bold;color:#14211A'>🔁 "+head+"</div><div style='font-size:13px;color:"+MU+";margin-top:3px'>"+sub+"</div></td></tr>"+
+   "<tr><td style='padding:16px 22px 6px'>"+track(back?2:1)+"</td></tr>"+
+   "<tr><td style='padding:6px 18px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr>"+tiles+"</tr></table></td></tr>"+
+   "<tr><td style='padding:14px 22px 4px;font-size:12px;color:"+MU+"'>القطع ("+o.S.length+" أصناف)</td></tr>"+
+   "<tr><td style='padding:0 22px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>"+rowsOf(o)+"</table></td></tr>"+
+   "<tr><td style='padding:16px 22px 0;font-size:14px;color:#14211A;line-height:1.7'>"+who+"</td></tr>"+
+   "<tr><td style='padding:12px 22px 0'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr><td bgcolor='"+G+"' align='center' style='background-color:"+G+";border-radius:12px;padding:14px'><a href='"+url+"' target='_blank' style='color:#ffffff;font-size:17px;font-weight:bold;text-decoration:none;display:block'>✔ "+btn+"</a></td></tr></table></td></tr>"+
+   "<tr><td style='padding:8px 22px 0'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr><td align='center' style='border:1.5px solid #B3261E;border-radius:12px;padding:11px'><a href='"+url+"&rej=1' target='_blank' style='color:#B3261E;font-size:15px;font-weight:bold;text-decoration:none;display:block'>✖ "+(back?"رفض الاستلام":"رفض الطلب")+"</a></td></tr></table></td></tr>"+
+   "<tr><td style='padding:8px 22px 0;font-size:12px;color:#8A968F;text-align:center'>"+note+"</td></tr>"+
+   "<tr><td style='padding:16px 22px 0'><div style='border-top:1px solid "+LN+";padding-top:10px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>"+info+"</table></div></td></tr>"+
+   "<tr><td style='padding:16px 22px 20px;font-size:11px;color:#8A968F'>SV STORE · إشعار تلقائي من نظام حركة المخزون · إذا الزر ما فتح: <a href='"+url+"' style='color:"+G+"' dir='ltr'>"+url+"</a></td></tr>"+
+   "</table></div>";
+  return ff(h)}
+ window.loanMail=loanMail;
+ var _bm=buildMail;buildMail=function(o){return (o&&(o.loan||o.loanBack))?loanMail(o):_bm.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>
