@@ -1493,7 +1493,8 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
  $("hTitle").textContent=(MODE==="ret"?"إرجاع الإعارة ":"تأكيد استلام الإرجاع ")+NO;$("hSub").textContent=MODE==="ret"?"اكتب الكميات الراجعة وصوّر القطع":"عدّ القطع الراجعة وأكّد الاستلام";
  var S=document.createElement("section");S.className="card";S.id="loanRetBox";S.style.cssText="display:grid;gap:12px;border-color:"+Y.bt;var TC=$("typesCard");(TC&&TC.parentNode?TC.parentNode:W).insertBefore(S,TC||null);
  S.innerHTML="<p style='margin:0'>جاري تحميل الطلب…</p>";
- function post(b){return fetch(FUL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})}
+ var LOANURL="https://7ffe150e03a5ea098ef01af5ac0721.5e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/6709043b627748dab4c5c8af8903867c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=-P-hrtU6oCe7gcpKBj2vDAuwt_mjYbA_gE3wPVfUFtk";
+ function post(b){return fetch(/^loanret/.test(b.mode)?LOANURL:FUL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})}
  function msg(h,c){S.innerHTML="<div style='text-align:center;display:grid;gap:10px;justify-items:center'>"+h+"</div>";if(c)S.style.borderColor=c}
  function iss(l){return +(l.IssuedQty!=null&&l.IssuedQty!==""?l.IssuedQty:l.ReqQty)||0}
  function imgOf(c){var u=(typeof IM!=="undefined"&&IM[c])||"";return u}
@@ -1509,7 +1510,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
   if(!h.Deducted&&!/منفّذ|تم الصرف/.test(st)){msg("<b>الطلب ما انصرف للحين.</b><p style='margin:0'>الحالة: "+esc(st)+"</p>");return}
   if(MODE==="ret"&&/بانتظار استلام الإرجاع/.test(st)){msg("<b style='font-size:18px;color:"+Y.cd+"'>✔ وصلنا إرجاعك</b><p style='margin:0'>المستودع بيأكد الاستلام ويوصلك إيميل لما ينقفل الطلب.</p>",Y.bt);return}
   if(MODE==="retok"&&!/بانتظار استلام الإرجاع/.test(st)){msg("<b>ما وصل إرجاع لهذا الطلب للحين.</b><p style='margin:0'>الحالة: "+esc(st)+"</p>");return}
-  var RQ={};try{RQ=JSON.parse(h.RetJson||"{}")}catch(e){RQ={}}
+  var RQ={};try{var rj=JSON.parse(h.RetJson||"{}");if(Array.isArray(rj))rj.forEach(function(x){RQ[String(x.code)]=+x.ret||0});else RQ=rj||{}}catch(e){RQ={}}
   var rows=L.map(function(l,i){var c=String(l.ItemCode),q=iss(l),u=imgOf(c),dflt=MODE==="ret"?q:(RQ[c]!=null?RQ[c]:q);
    return "<div style='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid "+Y.bg+"'>"+(u?"<img src='"+u+"' alt='' style='width:48px;height:48px;object-fit:contain;border-radius:8px;background:"+Y.bg+"'>":"<span style='width:48px;height:48px;border-radius:8px;background:"+Y.bg+"'></span>")+
     "<div style='flex:1;min-width:0'><b style='font-size:14px'>"+esc(nmOf(c,l))+"</b><div style='font-size:12px;color:"+Y.mu+"'><span dir='ltr'>"+esc(c)+"</span> · طلع "+q+(MODE==="retok"&&RQ[c]!=null?" · كتب إنه رجع "+RQ[c]:"")+"</div></div>"+
