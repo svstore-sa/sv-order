@@ -1384,7 +1384,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
    if(on){stF.style.display="none";if(!so.checked){so.checked=true;so.dispatchEvent(new Event("change",{bubbles:true}))}slb.style.display="none";$("sname").value=$("by").value.trim();if(!window._byHook){window._byHook=1;$("by").addEventListener("input",function(){if(LOAN&&K==="out")$("sname").value=this.value.trim()})}}
    else if(stF.style.display==="none"){stF.style.display="";slb.style.display="";$("sname").value="";if(so.checked){var s1=$("st-1");s1.checked=true;s1.dispatchEvent(new Event("change",{bubbles:true}))}}}catch(e){}
   if(on){var s=LS(),nmS=s?lbl(s):"المستودع";$("hTitle").textContent="Loan";$("hSub").textContent=nmS+" → Shoot or Event";
-   $("route").innerHTML="مسار الطلب: <b>مديرك المباشر</b> ← <b>إدارة المتجر</b> ← <b>"+esc(s?"المتجر ("+s+")":"المستودع")+" يصرف</b> ← <b>ترجعها وتصوّرها</b>"}}
+   $("route").setAttribute("dir","rtl");$("route").innerHTML="مسار الطلب: <b style='direction:rtl;unicode-bidi:isolate'>١. مديرك المباشر</b> ← <b style='direction:rtl;unicode-bidi:isolate'>٢. إدارة المتجر</b> ← <b style='direction:rtl;unicode-bidi:isolate'>٣. "+esc(s?"المتجر ("+s+")":"المستودع")+" يصرف</b> ← <b style='direction:rtl;unicode-bidi:isolate'>٤. الإعادة</b>"}}
  window.loanUI=ui;
  document.querySelectorAll(".type").forEach(function(b){if(b!==kb)b.addEventListener("click",function(){LOAN=false;setTimeout(ui,0)})});
  kb.addEventListener("click",function(){kout.click();DEPT=false;LOAN=true;ui();try{render()}catch(e){}setTimeout(ui,0);setTimeout(function(){$("frm").scrollIntoView({behavior:"smooth",block:"start"})},60)});
