@@ -1353,8 +1353,8 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
  var is=$("inSrc");if(is&&![].some.call(is.options,function(o){return o.value===RET})){var o2=document.createElement("option");o2.textContent=RET+" (رجّع قطع إعارة)";o2.value=RET;is.insertBefore(o2,is.options[1]||null)}
  /* بطاقة الإعارة */
  var kb=document.createElement("button");kb.type="button";kb.className="type";kb.id="k-loan";kb.dataset.k="out";kb.dataset.loan="1";
- kb.innerHTML="<b>إعارة (ترجع)</b><span>المستودع أو المتجر ← تصوير أو فعالية ← ترجع</span>";
- var wo=$("k-wo");(wo||kout).parentNode.insertBefore(kb,wo?wo.nextSibling:kout.nextSibling);
+ kb.innerHTML="<b>Loan</b><span>Warehouse or Store → Shoot or Event</span>";
+ var wo=$("k-wo");(wo||kout).parentNode.insertBefore(kb,wo?wo.nextSibling:kout.nextSibling);if(/[?&]loan=1/.test(location.search))setTimeout(function(){kb.click();kb.scrollIntoView({behavior:"smooth",block:"center"})},300);
  var box=document.createElement("div");box.className="grid";box.id="loanBox";box.hidden=true;
  var opts="<option value='"+WHM+"'>المستودع الرئيسي (WH-M)</option>"+STORES.map(function(s){return "<option value='"+esc(s)+"'>"+esc(lbl(s))+"</option>"}).join("");
  box.innerHTML="<div style='grid-column:1/-1;background:#EEF5FB;border:1px solid #B5D4F4;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7'>🔁 <b>إعارة:</b> القطع تطلع وترجع بعد الاستخدام. الرصيد ينقص وقت الصرف ويرجع لما تتأكد الإعادة. اللي ما يرجع ينسجل نقص.</div>"+
@@ -1379,7 +1379,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
   var g=$("go");if(g&&!busy)g.textContent=on?"إرسال طلب الإعارة":"إرسال الطلب";
   if(h2)h2.textContent=on?"بيانات الإعارة":h2Old;
   lnb.hidden=!isRet();var wsel=$("whsel");if(wsel&&wsel.parentNode)wsel.parentNode.style.display=on?"none":"";if(on&&typeof isSal==="function"&&isSal()){var r0=document.querySelector("#whsel input");if(r0){r0.checked=true;r0.dispatchEvent(new Event("change",{bubbles:true}))}}
-  if(on){var s=LS(),nmS=s?lbl(s):"المستودع";$("hTitle").textContent="إعارة (ترجع)";$("hSub").textContent=nmS+" ← تصوير أو فعالية ← ترجع لنفس المكان";
+  if(on){var s=LS(),nmS=s?lbl(s):"المستودع";$("hTitle").textContent="Loan";$("hSub").textContent=nmS+" → Shoot or Event";
    $("route").innerHTML="مسار الطلب: <b>مديرك المباشر</b> ← <b>"+esc(s?"المتجر ("+s+")":"المستودع")+" يصرف</b> ← <b>ترجع للمكان نفسه</b>"}}
  window.loanUI=ui;
  document.querySelectorAll(".type").forEach(function(b){if(b!==kb)b.addEventListener("click",function(){LOAN=false;setTimeout(ui,0)})});
@@ -1437,7 +1437,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
    S:o.S,A:o.A,tq:o.tq,note:"🔁 إعارة: القطع ترجع لنفس المكان"+(o.loanRet?" قبل <b>"+Lr(o.loanRet)+"</b>":"")+". اللي ما يرجع ينسجل نقص.",
    btns:btn(url+"&rej=1","رفض",1)+btn(url,"تأكيد صرف الإعارة"),sub:"تنخصم الكميات من رصيد "+(o.from===WHM?"المستودع":"المتجر")+" بعد التأكيد"})}
  window.loanMail=loanMail; window.loanImg=imgU;
- var _kd=kd;kd=function(o){var d=_kd(o);if(o&&o.loan){var x={};for(var k in d)x[k]=d[k];x.pre="LON";x.ar="طلب إعارة (ترجع)";x.mailHead="وصل طلب إعارة جديد";x.en="Loan Request (Return)";return x}if(o&&o.loanBack){var y={};for(var k2 in d)y[k2]=d[k2];y.ar="مرتجع إعارة";y.mailHead="رجعت قطع الإعارة";return y}return d};
+ var _kd=kd;kd=function(o){var d=_kd(o);if(o&&o.loan){var x={};for(var k in d)x[k]=d[k];x.pre="LON";x.ar="طلب إعارة";x.mailHead="وصل طلب إعارة جديد";x.en="Loan Request";return x}if(o&&o.loanBack){var y={};for(var k2 in d)y[k2]=d[k2];y.ar="مرتجع إعارة";y.mailHead="رجعت قطع الإعارة";return y}return d};
  function loanAck(o){var fa=loc(o.from),dest=o.loanDest||o.to;
   return bp({head:"استلمنا طلبك · "+Lr("SRRNOX"),a:fa,b:["LOAN",dest],
    f:[["مقدم الطلب",esc(o.by)],["القطع",o.tq],["ترجع قبل",o.loanRet?Lr(o.loanRet):"—","#A32D2D"]],
