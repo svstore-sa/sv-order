@@ -609,6 +609,7 @@ function rnTxt(o){return [o.purp?"الغرض: "+o.purp+(o.evt?" – "+o.evt:""):
 var busy=false;window.addEventListener("error",function(e){var m=document.getElementById("msg");if(m)m.textContent="خطأ في الصفحة: "+e.message});
 $("go").addEventListener("click",function(){
   if(busy)return;var m=$("msg");m.textContent="";var o=collect(),d=kd(o);
+  if(o.loan&&!$("by").value.trim()){m.textContent="اكتب اسم مقدم الطلب.";$("by").focus();return}
   if((o.k==="out"||o.k==="req")&&!o.purp&&!(DEPT&&DNOPW)){m.textContent="اختر الغرض من الطلب.";$("purp").focus();return}   if((o.k==="out"||o.k==="req")&&o.why.length<3&&!(DEPT&&DNOPW)){m.textContent="اكتب سبب الطلب.";$("why").focus();return}   if(o.k==="out"&&o.st==="Other"&&!$("sname").value.trim()){m.textContent="اكتب اسم الجهة.";$("sname").focus();return}
   if(o.k==="move"&&o.from===o.to){m.textContent="اختر متجرين مختلفين.";$("mvTo").focus();return}
   if(o.k==="req"&&!o.dept){m.textContent="اكتب الجهة الطالبة.";$("dept").focus();return}
@@ -1358,7 +1359,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
  var box=document.createElement("div");box.className="grid";box.id="loanBox";box.hidden=true;
  var opts="<option value='"+WHM+"'>المستودع الرئيسي (WH-M)</option>"+STORES.map(function(s){return "<option value='"+esc(s)+"'>"+esc(lbl(s))+"</option>"}).join("");
  box.innerHTML="<div style='grid-column:1/-1;background:#EEF5FB;border:1px solid #B5D4F4;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7'>🔁 <b>إعارة:</b> القطع تطلع وترجع بعد الاستخدام. الرصيد ينقص وقت الصرف ويرجع لما تتأكد الإعادة. اللي ما يرجع ينسجل نقص.</div>"+
-  "<label class='f' for='loanFrom'>تطلع من / Loan from *<select id='loanFrom'>"+opts+"</select></label>"+
+  "<label class='f' for='loanFrom'>من / From *<select id='loanFrom'>"+opts+"</select></label>"+
   "<label class='f' for='loanRet'>تاريخ الإرجاع المتوقع / Return by *<input type='date' id='loanRet'></label>";
  var anchor=$("whyWrap");if(anchor)anchor.parentNode.insertBefore(box,anchor);
  /* رقم طلب الإعارة في التوريد */
@@ -1379,8 +1380,11 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
   var g=$("go");if(g&&!busy)g.textContent=on?"إرسال طلب الإعارة":"إرسال الطلب";
   if(h2)h2.textContent=on?"بيانات الإعارة":h2Old;
   lnb.hidden=!isRet();var wsel=$("whsel");if(wsel&&wsel.parentNode)wsel.parentNode.style.display=on?"none":"";if(on&&typeof isSal==="function"&&isSal()){var r0=document.querySelector("#whsel input");if(r0){r0.checked=true;r0.dispatchEvent(new Event("change",{bubbles:true}))}}
+  try{var stF=$("stype").parentNode,slb=$("snameBox"),so=$("st-o");
+   if(on){stF.style.display="none";if(!so.checked){so.checked=true;so.dispatchEvent(new Event("change",{bubbles:true}))}slb.style.display="none";$("sname").value=$("by").value.trim();if(!window._byHook){window._byHook=1;$("by").addEventListener("input",function(){if(LOAN&&K==="out")$("sname").value=this.value.trim()})}}
+   else if(stF.style.display==="none"){stF.style.display="";slb.style.display="";$("sname").value="";if(so.checked){var s1=$("st-1");s1.checked=true;s1.dispatchEvent(new Event("change",{bubbles:true}))}}}catch(e){}
   if(on){var s=LS(),nmS=s?lbl(s):"المستودع";$("hTitle").textContent="Loan";$("hSub").textContent=nmS+" → Shoot or Event";
-   $("route").innerHTML="مسار الطلب: <b>مديرك المباشر</b> ← <b>"+esc(s?"المتجر ("+s+")":"المستودع")+" يصرف</b> ← <b>ترجع للمكان نفسه</b>"}}
+   $("route").innerHTML="مسار الطلب: <b>مديرك المباشر</b> ← <b>إدارة المتجر</b> ← <b>"+esc(s?"المتجر ("+s+")":"المستودع")+" يصرف</b> ← <b>ترجعها وتصوّرها</b>"}}
  window.loanUI=ui;
  document.querySelectorAll(".type").forEach(function(b){if(b!==kb)b.addEventListener("click",function(){LOAN=false;setTimeout(ui,0)})});
  kb.addEventListener("click",function(){kout.click();DEPT=false;LOAN=true;ui();try{render()}catch(e){}setTimeout(ui,0);setTimeout(function(){$("frm").scrollIntoView({behavior:"smooth",block:"start"})},60)});
