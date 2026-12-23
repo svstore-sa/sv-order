@@ -1469,9 +1469,9 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
  /* إيميل الرفض للإعارة: stage = mgr / adm / wh */
  window.loanRej=function(h,L,stage,why,by){var S=L.map(function(l){return [String(l.ItemCode),+l.ReqQty||0]}),tq=S.reduce(function(a,x){return a+x[1]},0),fa=loc(h.FromLoc),dest=h.ToLoc||"",NO=h.Title||"SRRNOX";
   var who={mgr:"المدير المباشر",adm:"إدارة المتجر",wh:(h.FromLoc===WHM?"المستودع":"المتجر")}[stage]||"";
-  return bp({head:"✖ طلب الإعارة ما انعتمد",a:fa,b:["LOAN",dest],no:NO,
+  return bp({head:"✖ مرفوض · طلب الإعارة ما انعتمد",a:fa,b:["LOAN",dest],no:NO,
    f:[["رقم الطلب",Lr(esc(NO))],["وقف عند",who,"#A32D2D"],["القطع",tq]],
-   msg:"السلام عليكم"+(h.RequestedBy?" <b>"+esc(h.RequestedBy)+"</b>":"")+"،<br>طلب الإعارة "+Lr(esc(NO))+" وقف عند <b>"+who+"</b>"+(by?" ("+esc(by)+")":"")+"، وما راح يكمل. ما انخصم شي من الرصيد.",
+   msg:"<div style='background:#FCEBEB;border:2px solid #A32D2D;border-radius:12px;padding:14px;text-align:center;margin:0 0 12px'><div style='font-size:26px;font-weight:bold;color:#A32D2D;letter-spacing:1px'>✖ الطلب مرفوض</div><div style='font-size:13px;color:#791F1F;margin-top:4px'>REJECTED · رفضه "+who+"</div></div>"+"السلام عليكم"+(h.RequestedBy?" <b>"+esc(h.RequestedBy)+"</b>":"")+"،<br>طلب الإعارة "+Lr(esc(NO))+" وقف عند <b>"+who+"</b>"+(by?" ("+esc(by)+")":"")+"، وما راح يكمل. ما انخصم شي من الرصيد.",
    S:S,A:null,tq:tq,back:true,note:"<b>سبب الرفض:</b> "+(why?esc(why):"لم يُذكر سبب"),
    btns:btn(BASE+"srr.html","قدّم طلب جديد"),sub:"تقدر تعدّل الطلب وتقدّمه من جديد"})};
  /* كل إيميلات الإعارة الصفراء جاهزة وقت الإرسال – يرسلها SVLoan_Chain (23/12) */
