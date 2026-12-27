@@ -1143,12 +1143,26 @@ function ntfBtn(key){return K==="out"&&!isSal()?"<button type='button' class='nt
  $("hTitle").textContent="فرز الشحنة "+NO;$("hSub").textContent="اختر الأصناف اللي وصلت واكتب الكمية";
  var av=$("avOnly");if(av){av.checked=false;if(typeof render==="function")render()}
  var ref="فرز الشحنة "+NO;
+ /* شحنة انفرزت قبل: الرابط ينقفل */
+ var hold=function(on){$("frm").hidden=on;var b=document.querySelector(".bar");if(b){b.hidden=on;if(on)b.style.setProperty("display","none","important");else b.style.removeProperty("display")}};
+ var sget=function(no){return fetch(FUL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"get",no:no})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){return (j&&j.srr)||null})};
+ var findDone=function(){var p=NO.match(/^([A-Z]{3}-\d{4}-)(\d{4})$/),k=+p[2],n=0;
+  var step=function(){var a=[];for(var q=0;q<5;q++){n++;a.push(sget(p[1]+("000"+(k+n)).slice(-4)))}
+   return Promise.all(a).then(function(L){var hit=L.filter(function(x){return x&&String(x.Notes||"").indexOf(ref)>-1&&!/مرفوض|ملغي/.test(x.SStatus||"")})[0];
+    if(hit)return hit;if(n>=60||!L.some(Boolean))return null;return step()})};return step()};
+ var locked=function(x){var no=x&&x.Title,got=x&&x.Deducted,d=x&&(x.WHMgrDate||x.ReqDate),dd=d?new Date(d).toLocaleDateString("en-GB"):"";
+  hold(true);$("hTitle").textContent="الشحنة "+NO;$("hSub").textContent="انفرزت وخلصت";
+  if(!no||got){ban.innerHTML="<b style='color:var(--brand);font-size:20px'>✔ هذي الشحنة انفرزت وخلصت</b>"+(no?"<p style='margin:0'>انسجلت في <b dir='ltr'>"+esc(no)+"</b>"+(dd?" بتاريخ "+dd:"")+(x.WHMgr?" · بواسطة "+esc(x.WHMgr):"")+"، والرصيد دخل المستودع.</p>":"")+"<p style='margin:0'><b>لا تسجلها مرة ثانية.</b> لو باقي شي ما انسجل، كلّم إدارة المتجر.</p>"}
+  else{ban.innerHTML="<b style='color:#8a5a00;font-size:20px'>هذي الشحنة انفرزت، وباقي تأكيد الاستلام</b><p style='margin:0'>انسجلت في <b dir='ltr'>"+esc(no)+"</b>. لا تسجلها مرة ثانية، أكّد استلامها من هنا:</p><p style='margin:0'><a href='"+location.pathname+"?f="+encodeURIComponent(no)+"' style='display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 22px'>فتح "+esc(no)+"</a></p>"}};
  if(typeof FUL==="undefined"||!FUL){ban.innerHTML="<b>الصفحة غير مفعّلة.</b>";return}
+ hold(true);
  fetch(FUL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"get",no:NO})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var h=j&&j.srr;
   if(!h){ban.innerHTML="<b>ما لقينا الإشعار "+esc(NO)+"</b><p style='margin:0'>تأكد من الرابط اللي في الإيميل.</p>";$("frm").hidden=true;return}
+  return findDone().then(function(x){if(x||/تم الاستلام|منفّذ|مرفوض/.test(h.SStatus||"")){locked(x);return}hold(false);
   var R=function(a,b){return b?"<div><span style='color:var(--muted);font-size:13px'>"+a+"</span><br><b>"+esc(b)+"</b></div>":""};
   ban.innerHTML="<h2 style='margin:0'>📦 فرز الشحنة <span dir='ltr'>"+esc(NO)+"</span></h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px'>"+R("المورد",h.Supplier)+R("البوليصة",h.InvoiceNo)+R("مقدم الإشعار",h.RequestedBy)+R("الحالة",h.SStatus)+R("ملاحظات",h.Notes)+"</div><p style='margin:0;font-size:14px'>اختر الأصناف اللي وصلت فعلًا (بالباركود أو البحث) واكتب الكمية، واكتب اسمك وإيميلك تحت، واضغط «إرسال الطلب». بعدها تنفتح لك صفحة تأكيد الاستلام على طول عشان يتحدث الرصيد.</p>";
   if(h.Supplier)$("sup").value=h.Supplier;if(h.InvoiceNo)$("inv").value=h.InvoiceNo;$("notes").value=ref;
+  });
  }).catch(function(){ban.innerHTML="<b>تعذّر تحميل الإشعار.</b><p style='margin:0'>جرّب مرة ثانية بعد قليل.</p>"});
  var _col=collect;collect=function(){var o=_col();if(o.notes.indexOf(ref)<0)o.notes=ref+(o.notes?" | "+o.notes:"");return o};
  new MutationObserver(function(){var d=$("done");if(d&&!d.hidden){var no=($("doneNo").textContent||"").trim();if(/^[A-Z]{3}-\d{4}-\d{4}$/.test(no)){$("doneTo").innerHTML="انسجلت الأصناف في "+esc(no)+". جاري فتح صفحة تأكيد الاستلام…";setTimeout(function(){location.href=location.pathname+"?f="+no},1200)}}}).observe($("done"),{attributes:true,attributeFilter:["hidden"]});
