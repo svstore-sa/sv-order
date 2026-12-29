@@ -1415,6 +1415,9 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
  $("loanFrom").addEventListener("change",function(){ui();try{render()}catch(e){}});
  if(is)is.addEventListener("change",function(){setTimeout(ui,0)});
  var _sr=showRoute;showRoute=function(){var r=_sr.apply(this,arguments);ui();return r};
+ /* تاريخ الإرجاع ما يكون قديم (29/12) */
+ function tdy(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+ $("loanRet").min=tdy();$("loanRet").addEventListener("focus",function(){this.min=tdy()});
  function d8s(v){var p=String(v||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
  var _col=collect;collect=function(){var o=_col.apply(this,arguments);
   if(LOAN&&K==="out"){o.purp=PURP;o.loan=true;o.loanRet=d8s($("loanRet").value);o.loanDest=o.to;
@@ -1424,6 +1427,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
   return o};
  $("go").addEventListener("click",function(e){var m=$("msg"),stop=function(t,f){e.stopImmediatePropagation();e.preventDefault();if(m)m.textContent=t;$(f).focus()};
   if(LOAN&&K==="out"&&!$("loanRet").value)return stop("اكتب تاريخ الإرجاع المتوقع.","loanRet");
+ if(LOAN&&K==="out"&&$("loanRet").value<tdy())return stop("تاريخ الإرجاع "+d8s($("loanRet").value)+" راح. اختر اليوم أو تاريخ بعده، وتأكد من السنة.","loanRet");
   if(isRet()&&!/^[A-Z]{3}-\d{4}-\d{4}$/i.test(($("loanNo").value||"").trim()))return stop("اكتب رقم طلب الإعارة، مثل LON-2026-0001.","loanNo")},true);
  /* ===== إيميلات الإعارة: بطاقة صعود صفراء ===== */
  var Y={hd:"#FAC775",ht:"#412402",cd:"#854F0B",pl:"#BA7517",bt:"#EF9F27",bg:"#FDF6E8",ds:"#F2DDB0",mu:"#7A6E58",tx:"#2B1D05",wa:"#FAEEDA",wt:"#633806"};
