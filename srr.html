@@ -1478,7 +1478,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
   return bp({head:"القطع طلعت · رحلة سعيدة",a:[fa[0],"طلعت "+new Date().toLocaleDateString("en-GB")],b:["LOAN",dest],no:NO,
    f:[["طلبت",rq],["انصرف",iq],["آخر موعد للإرجاع",ret?Lr(ret):"—","#A32D2D"]],
    msg:"السلام عليكم"+(h.RequestedBy?" <b>"+esc(h.RequestedBy)+"</b>":"")+"، تم صرف طلب الإعارة "+Lr(NO)+". استلم القطع من <b>"+esc(fa[1])+"</b>، ولما تخلص رجّعها كلها قبل الموعد.",
-   S:S,A:null,tq:iq,back:true,note:"🔁 <b>بطاقة الإرجاع</b>: ① صوّر القطع ② أكّد الكميات ③ سلّمها لـ"+esc(fa[1])+(ret?" قبل <b>"+Lr(ret)+"</b>":"")+". الطلب ينقفل لما يأكد الاستلام، واللي ما يرجع ينسجل نقص.",
+   S:S,A:null,tq:iq,back:true,note:"🔁 <b>بطاقة الإرجاع</b>: ① صوّر القطع ② أكّد الكميات ③ سلّمها لـ"+esc(fa[1])+(ret?" قبل <b>"+Lr(ret)+"</b>":"")+". تقدر ترجّعها على دفعات، والطلب ينقفل لما ترجع كلها.",
    btns:btn(BASE+"srr.html?ret="+NO,"🔁 سجّل الإرجاع وصوّر القطع"),sub:"لما تخلص: اضغط الزر، اكتب الكميات الراجعة وصوّر القطع، وسلّمها لنفس المكان · نفّذ الصرف: "+esc(by)})};
  /* إيميل المدير وإيميل إدارة المتجر (الفلو يبدّل SRRNOX و TOKENX) */
  function apprBtns(q){var u=BASE+"srr.html?"+q+"=SRRNOX&t=TOKENX";return btn(u+"&a=no","✖ رفض",1)+btn(u+"&a=ok","✔ "+(q==="adm"?"موافقة وإرسال للمستودع":"اعتماد"))}
@@ -1528,7 +1528,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
  var W=document.querySelector(".wrap[dir=rtl]");[].forEach.call(W.children,function(e){if(!e.classList.contains("band"))e.hidden=true});
  var bar=document.querySelector(".bar");if(bar)bar.hidden=true;
  ["typesCard","promo","mainNote"].forEach(function(id){var e=$(id);if(e)e.style.display="none"});[].forEach.call(document.querySelectorAll("section.card"),function(c){if(c.id!=="loanRetBox")c.style.display="none"});
- $("hTitle").textContent=(MODE==="ret"?"إرجاع الإعارة ":"تأكيد استلام الإرجاع ")+NO;$("hSub").textContent=MODE==="ret"?"اكتب الكميات الراجعة وصوّر القطع":"عدّ القطع الراجعة وأكّد الاستلام";
+ $("hTitle").textContent=(MODE==="ret"?"إرجاع الإعارة ":"تأكيد استلام الإرجاع ")+NO;$("hSub").textContent=MODE==="ret"?"اكتب اللي رجع الحين وصوّره":"عدّ القطع الراجعة وأكّد الاستلام";
  var S=document.createElement("section");S.className="card";S.id="loanRetBox";S.style.cssText="display:grid;gap:12px;border-color:"+Y.bt;var TC=$("typesCard");(TC&&TC.parentNode?TC.parentNode:W).insertBefore(S,TC||null);
  S.innerHTML="<p style='margin:0'>جاري تحميل الطلب…</p>";
  var LOANURL="https://7ffe150e03a5ea098ef01af5ac0721.5e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/6709043b627748dab4c5c8af8903867c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=-P-hrtU6oCe7gcpKBj2vDAuwt_mjYbA_gE3wPVfUFtk";
@@ -1546,42 +1546,70 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
   var st=String(h.SStatus||""),ret=(String(h.Notes||"").match(/ترجع قبل (\d{2}\/\d{2}\/\d{4})/)||[])[1]||"";
   if(/مقفل/.test(st)){msg("<b style='font-size:18px;color:"+Y.cd+"'>✔ الإعارة "+esc(NO)+" مقفلة</b><p style='margin:0'>"+esc(h.RetNote||"")+"</p>",Y.bt);return}
   if(!h.Deducted&&!/منفّذ|تم الصرف/.test(st)){msg("<b>الطلب ما انصرف للحين.</b><p style='margin:0'>الحالة: "+esc(st)+"</p>");return}
-  if(MODE==="ret"&&/بانتظار استلام الإرجاع/.test(st)){msg("<b style='font-size:18px;color:"+Y.cd+"'>✔ وصلنا إرجاعك</b><p style='margin:0'>المستودع بيأكد الاستلام ويوصلك إيميل لما ينقفل الطلب.</p>",Y.bt);return}
-  if(MODE==="retok"&&!/بانتظار استلام الإرجاع/.test(st)){msg("<b>ما وصل إرجاع لهذا الطلب للحين.</b><p style='margin:0'>الحالة: "+esc(st)+"</p>");return}
-  var RQ={};try{var rj=JSON.parse(h.RetJson||"{}");if(Array.isArray(rj))rj.forEach(function(x){RQ[String(x.code)]=+x.ret||0});else RQ=rj||{}}catch(e){RQ={}}
-  var rows=L.map(function(l,i){var c=String(l.ItemCode),q=iss(l),u=imgOf(c),dflt=MODE==="ret"?q:(RQ[c]!=null?RQ[c]:q);
-   return "<div style='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid "+Y.bg+"'>"+(u?"<img src='"+u+"' alt='' style='width:48px;height:48px;object-fit:contain;border-radius:8px;background:"+Y.bg+"'>":"<span style='width:48px;height:48px;border-radius:8px;background:"+Y.bg+"'></span>")+
-    "<div style='flex:1;min-width:0'><b style='font-size:14px'>"+esc(nmOf(c,l))+"</b><div style='font-size:12px;color:"+Y.mu+"'><span dir='ltr'>"+esc(c)+"</span> · طلع "+q+(MODE==="retok"&&RQ[c]!=null?" · كتب إنه رجع "+RQ[c]:"")+"</div></div>"+
-    "<label style='display:grid;gap:2px;font-size:11px;color:"+Y.mu+";text-align:center'>"+(MODE==="ret"?"رجع":"وصل")+"<input type='number' inputmode='numeric' min='0' max='"+q+"' value='"+dflt+"' data-i='"+i+"' style='width:64px;text-align:center;font-size:16px;padding:6px;border:1.5px solid "+Y.ds+";border-radius:8px'></label></div>"}).join("");
-  var tq=L.reduce(function(a,l){return a+iss(l)},0);
-  var head="<div style='background:"+Y.hd+";color:"+Y.ht+";border-radius:12px;padding:12px 14px;display:grid;gap:4px'><b style='font-size:16px'>"+(MODE==="ret"?"🔁 إرجاع الإعارة":"📥 قطع راجعة من الإعارة")+" <span dir='ltr'>"+esc(NO)+"</span></b><span style='font-size:13px'>"+esc(h.RequestedBy||"")+" · "+tq+" قطعة طلعت من "+esc(h.FromLoc===WHM?"المستودع الرئيسي":h.FromLoc||"")+(ret?" · آخر موعد "+ret:"")+"</span></div>";
-  var photos=MODE==="ret"?"<div style='display:grid;gap:6px'><b>📷 صور القطع (إلزامي، صورة وحدة على الأقل)</b><input type='file' id='rPh' accept='image/*' capture='environment' multiple><div id='rPv' style='display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px'></div></div>":
+  if(MODE==="ret"&&/بانتظار استلام الإرجاع/.test(st)){msg("<b style='font-size:18px;color:"+Y.cd+"'>✔ وصلنا إرجاعك</b><p style='margin:0'>المستودع بيأكد الاستلام ويوصلك إيميل.</p>",Y.bt);return}
+  if(MODE==="retok"&&!/بانتظار استلام الإرجاع/.test(st)){msg("<b>ما فيه إرجاع ينتظر التأكيد.</b><p style='margin:0'>الحالة: "+esc(st)+"</p>");return}
+  /* ===== إرجاع على دفعات (29/12/2026) =====
+     RetJson = [{id,code,qty,done,ret,…}]: done = المؤكد من قبل · ret = الراجع الحين · أول سطر يحمل fin (الباقي ما راح يرجع) و hist (سجل الدفعات) */
+  var RJ=[];try{RJ=JSON.parse(h.RetJson||"[]");if(!Array.isArray(RJ))RJ=[]}catch(e){RJ=[]}
+  var HIST=(RJ[0]&&RJ[0].hist)||[],FIN0=!!(RJ[0]&&RJ[0].fin),RB={};RJ.forEach(function(x){RB[String(x.id||x.code)]=x});
+  var I=L.map(function(l){var c=String(l.ItemCode),x=RB[String(l.Id)]||RB[c]||{},q=iss(l),d=Math.min(q,+x.done||0);return {l:l,id:l.Id,c:c,q:q,done:d,left:q-d,cl:MODE==="retok"?Math.min(q-d,+x.ret||0):0}});
+  var sum=function(k){return I.reduce(function(a,x){return a+x[k]},0)},tq=sum("q"),dn=sum("done"),lf=sum("left"),cl=sum("cl");
+  function rowH(x,i){var u=(window.loanImg&&loanImg(x.c))||imgOf(x.c),full=!x.left;
+   return "<div style='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid "+Y.bg+(full?";opacity:.55":"")+"'>"+(u?"<img src='"+esc(u)+"' alt='' loading='lazy' style='width:48px;height:48px;object-fit:contain;border-radius:8px;background:"+Y.bg+"'>":"<span style='width:48px;height:48px;border-radius:8px;background:"+Y.bg+"'></span>")+
+    "<div style='flex:1;min-width:0'><b style='font-size:14px'>"+esc(nmOf(x.c,x.l))+"</b><div style='font-size:12px;color:"+Y.mu+"'><span dir='ltr'>"+esc(x.c)+"</span> · طلع "+x.q+(x.done?" · <b style='color:#27500A'>رجع "+x.done+"</b>":"")+(x.done&&x.left?" · باقي "+x.left:"")+(MODE==="retok"&&x.cl?" · مكتوب راجع "+x.cl:"")+"</div></div>"+
+    (full?"<b style='color:#27500A;font-size:13px;white-space:nowrap'>✔ رجعت</b>":
+     "<div style='display:flex;align-items:center;gap:4px' dir='ltr'><button type='button' data-s='-1' data-i='"+i+"' aria-label='نقص' style='width:44px;height:44px;border:1.5px solid "+Y.ds+";background:#fff;border-radius:10px;font-size:20px;color:"+Y.cd+";padding:0'>−</button><input type='number' inputmode='numeric' min='0' max='"+x.left+"' value='"+x.cl+"' data-i='"+i+"' aria-label='كم رجع من "+esc(x.c)+"' style='width:48px;height:44px;box-sizing:border-box;-moz-appearance:textfield;appearance:textfield;text-align:center;font-size:16px;font-weight:700;padding:4px;border:1.5px solid "+Y.ds+";border-radius:10px'><button type='button' data-s='1' data-i='"+i+"' aria-label='زود' style='width:44px;height:44px;border:1.5px solid "+Y.ds+";background:#fff;border-radius:10px;font-size:20px;color:"+Y.cd+";padding:0'>+</button></div>")+"</div>"}
+  function pick(f){return I.map(function(x,i){return f(x)?rowH(x,i):""}).join("")}
+  function fold(t,b){return b?"<details><summary style='cursor:pointer;font-weight:700;color:"+Y.cd+";padding:10px 0'>"+t+"</summary>"+b+"</details>":""}
+  function cell(t,v,c){return "<div style='flex:1;text-align:center;background:"+Y.bg+";border-radius:10px;padding:8px 4px'><div style='font-size:12px;color:"+Y.mu+"'>"+t+"</div><b style='font-size:20px;color:"+(c||Y.tx)+"'>"+v+"</b></div>"}
+  var head="<div style='background:"+Y.hd+";color:"+Y.ht+";border-radius:12px;padding:12px 14px;display:grid;gap:4px'><b style='font-size:16px'>"+(MODE==="ret"?"🔁 إرجاع الإعارة":"📥 قطع راجعة من الإعارة")+" <span dir='ltr'>"+esc(NO)+"</span></b><span style='font-size:13px'>"+esc(h.RequestedBy||"")+" · من "+esc(h.FromLoc===WHM?"المستودع الرئيسي":h.FromLoc||"")+(ret?" · آخر موعد "+ret:"")+"</span></div>"+
+   "<div style='display:flex;gap:8px'>"+cell("طلعت",tq)+cell("رجعت قبل",dn,"#27500A")+(MODE==="ret"?cell("باقي عندك",lf,Y.cd):cell("راجع الحين",cl,Y.cd))+"</div>"+
+   (HIST.length?"<div style='font-size:13px;color:"+Y.mu+";line-height:1.8'>"+HIST.map(function(t){return "✔ "+esc(t)}).join("<br>")+"</div>":"")+
+   (MODE==="retok"&&h.RetNote?"<div style='background:#FAEEDA;color:#633806;border-radius:10px;padding:10px 12px;font-size:13px'>ملاحظة "+esc(h.RetBy||"مقدم الطلب")+": "+esc(h.RetNote)+"</div>":"");
+  var tools=MODE==="ret"?"<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>كم رجّعت الحين من كل قطعة؟</b><button type='button' id='rAll' style='border:1.5px solid "+Y.bt+";background:#fff;color:"+Y.cd+";border-radius:10px;padding:10px 14px;font-weight:700'>كلها راجعة</button><button type='button' id='rZero' style='border:1.5px solid "+Y.ds+";background:#fff;color:"+Y.mu+";border-radius:10px;padding:10px 14px'>صفّر</button></div>":"<b>عدّ القطع اللي وصلتك وصحّح العدد لو يختلف</b>";
+  var rows=MODE==="ret"?pick(function(x){return x.left})+fold("القطع اللي رجعت من قبل ("+I.filter(function(x){return !x.left}).length+")",pick(function(x){return !x.left})):
+   pick(function(x){return x.cl})+fold("وصلتك قطعة ثانية؟ باقي القطع هنا",pick(function(x){return !x.cl&&x.left}));
+  var photos=MODE==="ret"?"<div style='display:grid;gap:6px'><b>📷 صور القطع الراجعة (صورة وحدة على الأقل)</b><input type='file' id='rPh' accept='image/*' multiple><div id='rPv' style='display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px'></div></div>":
    (h.RetPhotos?"<div><b>📷 صور مقدم الطلب:</b> <a href='"+esc(h.RetPhotos)+"' target='_blank'>افتح المجلد</a></div>":"");
-  S.innerHTML=head+"<div>"+rows+"</div>"+photos+
+  var opt=function(v,t,d,on){return "<label style='display:flex;gap:10px;align-items:flex-start;border:1.5px solid "+Y.ds+";border-radius:10px;padding:10px 12px;cursor:pointer'><input type='radio' name='rFin' value='"+v+"'"+(on?" checked":"")+" style='width:20px;height:20px;margin-top:2px'><span><b>"+t+"</b><span style='display:block;font-size:12px;color:"+Y.mu+"'>"+d+"</span></span></label>"};
+  S.innerHTML=head+tools+"<div>"+rows+"</div>"+
+   "<div id='rRest' style='display:grid;gap:8px'><b id='rRestT'></b>"+opt("0","بيرجع بعدين","الطلب يبقى مفتوح"+(ret?" لين "+ret:"")+"، وترجع لنفس الرابط",!FIN0)+opt("1","ما راح يرجع","ضايع أو تالف. اكتب السبب، والطلب ينقفل بالنقص",FIN0)+"</div>"+photos+
    "<label class='f'>"+(MODE==="ret"?"اسمك":"اسم المستلم في المستودع")+" *<input id='rBy' value='"+(MODE==="ret"?esc(String(h.RequestedBy||"").replace(/\s*\(.*\)$/,"")):"")+"'></label>"+
-   "<label class='f'>ملاحظة (إلزامية لو فيه قطعة ما رجعت)<textarea id='rNote' rows='2' maxlength='500'></textarea></label>"+
+   "<label class='f'><span id='rNoteT'>ملاحظة (اختياري)</span><textarea id='rNote' rows='2' maxlength='500'></textarea></label>"+
    "<div id='rMsg' aria-live='polite' style='color:#b3261e;font-weight:700'></div>"+
-   "<button type='button' id='rGo' style='background:"+Y.bt+";color:"+Y.ht+";border:0;border-radius:10px;padding:14px;font-weight:700;font-size:17px'>"+(MODE==="ret"?"إرسال الإرجاع":"تأكيد استلام الإرجاع وإقفال الطلب")+"</button>";
-  var PH=[];
+   "<button type='button' id='rGo' style='background:"+Y.bt+";color:"+Y.ht+";border:0;border-radius:10px;padding:14px;font-weight:700;font-size:17px'></button>";
+  var CS=document.createElement("style");CS.textContent="#loanRetBox input[type=number]::-webkit-inner-spin-button,#loanRetBox input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}";document.head.appendChild(CS);
+  var PH=[],inp={};[].forEach.call(S.querySelectorAll("input[data-i]"),function(x){inp[x.dataset.i]=x});
+  function calc(){var o={now:0,over:false,diff:false,q:I.map(function(x,i){return inp[i]?Math.max(0,Math.floor(+inp[i].value||0)):0})};
+   I.forEach(function(x,i){if(o.q[i]>x.left)o.over=true;if(MODE==="retok"&&o.q[i]!==x.cl)o.diff=true;o.now+=Math.min(o.q[i],x.left)});
+   o.rest=lf-o.now;var r=S.querySelector("input[name=rFin]:checked");o.fin=!!o.rest&&!!r&&r.value==="1";o.open=!!o.rest&&!o.fin;return o}
+  function paint(){var o=calc();$("rMsg").textContent="";$("rRest").style.display=o.rest?"grid":"none";$("rRestT").textContent="الباقي "+qt(o.rest)+":";
+   I.forEach(function(x,i){if(inp[i]){inp[i].style.background=o.q[i]?Y.hd:"#fff";inp[i].style.borderColor=o.q[i]>x.left?"#b3261e":Y.ds}});
+   $("rNoteT").textContent=o.fin?"وش صار على الباقي؟ *":(o.diff?"ليش العدد يختلف عن اللي كتبه؟ *":"ملاحظة (اختياري)");
+   $("rGo").textContent=MODE==="ret"?"إرسال الإرجاع ("+qt(o.now)+")":(o.open?"تأكيد استلام "+qt(o.now)+"، والطلب يبقى مفتوح":"تأكيد استلام "+qt(o.now)+" وإقفال الطلب")}
+  S.addEventListener("input",paint);S.addEventListener("change",paint);
+  S.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(!b)return;var i=b.dataset.i,x=inp[i];x.value=Math.min(I[i].left,Math.max(0,(+x.value||0)+(+b.dataset.s)));paint()});
+  if(MODE==="ret"){$("rAll").addEventListener("click",function(){I.forEach(function(x,i){if(inp[i])inp[i].value=x.left});paint()});$("rZero").addEventListener("click",function(){I.forEach(function(x,i){if(inp[i])inp[i].value=0});paint()})}
   if(MODE==="ret")$("rPh").addEventListener("change",function(){var fs=[].slice.call(this.files||[]).slice(0,8-PH.length);Promise.all(fs.map(shrink)).then(function(a){PH=PH.concat(a).slice(0,8);$("rPv").innerHTML=PH.map(function(u){return "<img src='"+u+"' alt='' style='width:100%;height:70px;object-fit:cover;border-radius:8px'>"}).join("")})});
-  $("rGo").addEventListener("click",function(){var b=this,m=$("rMsg");m.textContent="";
-   var Q=[].map.call(S.querySelectorAll("input[data-i]"),function(x){return Math.max(0,Math.floor(+x.value||0))});
-   var by=$("rBy").value.trim(),note=$("rNote").value.trim(),miss=0,back=0,over=false;
-   L.forEach(function(l,i){var q=iss(l);if(Q[i]>q)over=true;back+=Math.min(Q[i],q);miss+=Math.max(0,q-Q[i])});
-   if(over){m.textContent="فيه كمية أكبر من اللي طلع.";return}
+  paint();
+  $("rGo").addEventListener("click",function(){var b=this,m=$("rMsg"),k=calc();m.textContent="";
+   var by=$("rBy").value.trim(),note=$("rNote").value.trim();
+   if(k.over){m.textContent="فيه كمية أكبر من الباقي.";return}
+   if(!k.now&&!k.fin&&MODE==="ret"){m.textContent="اكتب كم رجّعت من قطعة وحدة على الأقل.";return}
    if(!by){m.textContent="اكتب اسمك.";$("rBy").focus();return}
-   if(miss&&note.length<3){m.textContent="فيه "+miss+" قطعة ما رجعت — اكتب السبب في الملاحظة.";$("rNote").focus();return}
-   if(MODE==="ret"&&!PH.length){m.textContent="صوّر القطع الراجعة (صورة وحدة على الأقل).";return}
-   var lines=L.map(function(l,i){return {id:l.Id,code:String(l.ItemCode),qty:iss(l),ret:Math.min(Q[i],iss(l))}});
-   var o={h:h,L:L,lines:lines,by:by,note:note,back:back,miss:miss,tq:tq,ret:ret,photos:PH.length};
-   var mail=MODE==="ret"?retMail(o):closeMail(o),subj=MODE==="ret"?"🔁 قطع راجعة من الإعارة "+NO+" – أكّد الاستلام":"✔ الإعارة "+NO+" انقفلت"+(miss?" – ناقص "+miss:"");
+   if((k.fin||k.diff)&&note.length<3){m.textContent=k.fin?"اكتب وش صار على الباقي ("+qt(k.rest)+").":"العدد يختلف عن اللي كتبه مقدم الطلب. اكتب السبب.";$("rNote").focus();return}
+   if(MODE==="ret"&&k.now&&!PH.length){m.textContent="صوّر القطع الراجعة (صورة وحدة على الأقل).";return}
+   var d=new Date(),day=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear(),HS=MODE==="retok"&&k.now?HIST.concat(["رجعت "+qt(k.now)+" · "+day+" · استلمها "+by]):HIST;
+   var lines=I.map(function(x,i){var r=Math.min(k.q[i],x.left),o={id:x.id,code:x.c,qty:x.q,ret:r,done:x.done+(MODE==="retok"?r:0)};if(!i){o.fin=k.fin;o.hist=HS}return o});
+   var o={h:h,lines:lines,by:by,note:note,back:k.now,rest:k.rest,open:k.open,all:dn+k.now,tq:tq,ret:ret,photos:PH.length};
+   var mail=MODE==="ret"?retMail(o):closeMail(o),subj=MODE==="ret"?"🔁 رجعت "+qt(k.now)+" من الإعارة "+NO+" – أكّد الاستلام":(k.open?"📦 وصلت "+qt(k.now)+" من الإعارة "+NO+" – باقي "+k.rest:"✔ الإعارة "+NO+" انقفلت"+(k.rest?" – ناقص "+k.rest:""));
    var to=MODE==="ret"?(h.FromLoc===WHM?"svstore-warehouse@saudia.com":h.FromLoc==="SV JEDDAH"?"msblzahrani@saudia.com":"habdali@saudia.com"):(h.ReqEmail||"");
-   b.disabled=true;b.textContent="جاري الإرسال…";
-   post({mode:MODE==="ret"?"loanret":"loanretok",no:NO,by:by,note:note,to:to,cc:"habdali@saudia.com",subject:subj,mail:mail,back:back,miss:miss,lines:lines,photos:PH.map(function(u,k){return {name:NO+"_"+(k+1)+".jpg",b64:u.split(",")[1]}})})
+   b.disabled=true;b.textContent="جاري الإرسال…";var T=Date.now().toString(36);
+   post({mode:MODE==="ret"?"loanret":"loanretok",no:NO,by:by,note:note,to:to,cc:"habdali@saudia.com",subject:subj,mail:mail,back:k.now,miss:k.rest,part:k.open,lines:lines,photos:PH.map(function(u,n){return {name:NO+"_"+T+"_"+(n+1)+".jpg",b64:u.split(",")[1]}})})
    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-    msg(MODE==="ret"?"<div style='font-size:44px;color:"+Y.cd+"'>✓</div><b style='font-size:19px;color:"+Y.cd+"'>وصلنا إرجاعك للطلب "+esc(NO)+"</b><p style='margin:0'>رجعت "+back+" من "+tq+" قطعة"+(miss?" · ناقص "+miss:"")+". سلّم القطع للمستودع، وبيوصلك إيميل لما يأكدون ويتقفل الطلب.</p>":
-     "<div style='font-size:44px;color:"+Y.cd+"'>✓</div><b style='font-size:19px;color:"+Y.cd+"'>انقفلت الإعارة "+esc(NO)+"</b><p style='margin:0'>رجع للرصيد "+back+" قطعة"+(miss?" · ناقص "+miss+" (ينسجل بعد موافقة إدارة المتجر)":"")+".</p>",Y.bt)})
-   .catch(function(e){b.disabled=false;b.textContent="حاول مرة ثانية";m.textContent="ما انرسل ("+e.message+"). جرّب مرة ثانية."})});
+    msg("<div style='font-size:44px;color:"+Y.cd+"'>✓</div><b style='font-size:19px;color:"+Y.cd+"'>"+(MODE==="ret"?"وصلنا إرجاعك للطلب "+esc(NO):(k.open?"انسجلت القطع الراجعة ":"انقفلت الإعارة ")+esc(NO))+"</b><p style='margin:0'>"+(MODE==="ret"?"رجّعت الحين "+qt(k.now)+". سلّمها للمستودع، وبيوصلك إيميل لما يأكدون."+(k.open?" الباقي "+qt(k.rest)+"، ترجّعها بعدين من نفس الرابط.":""):
+     "رجع للرصيد "+qt(k.now)+"."+(k.open?" باقي "+qt(k.rest)+"، والطلب مفتوح لين ترجع.":(k.rest?" ناقص "+k.rest+" (ينسجل بعد موافقة إدارة المتجر).":"")))+"</p>",Y.bt)})
+   .catch(function(e){b.disabled=false;paint();m.textContent="ما انرسل ("+e.message+"). جرّب مرة ثانية."})});
  }).catch(function(){msg("<b>تعذّر تحميل الطلب.</b><p style='margin:0'>جرّب مرة ثانية بعد قليل.</p>","#b3261e")});
  /* الإيميلات — نفس بطاقة الصعود الصفراء */
  function L2(t){return "<span dir='ltr' style='unicode-bidi:embed'>"+t+"</span>"}
@@ -1596,14 +1624,20 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
    (btn?"<tr><td style='padding:14px 18px 0'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'><tr><td align='center' bgcolor='"+Y.bt+"' style='background-color:"+Y.bt+";border-radius:10px;padding:13px'><a href='"+btn[0]+"' target='_blank' style='color:"+Y.ht+";font-size:16px;font-weight:bold;text-decoration:none;display:block'>"+btn[1]+"</a></td></tr></table></td></tr>":"")+
    (sub?"<tr><td style='padding:6px 18px 0;font-size:12px;color:"+Y.mu+";text-align:center'>"+sub+"</td></tr>":"")+
    "<tr><td align='center' style='padding:14px 18px 4px;font-family:Consolas,monospace;font-size:22px;letter-spacing:-1px;color:"+Y.tx+"'>||| || |||| | || ||| | |||| || |</td></tr><tr><td align='center' style='padding:0 18px 16px;font-size:11px;color:"+Y.mu+"'>"+L2(NO)+" · SV STORE · إشعار تلقائي من نظام حركة المخزون</td></tr></table></div>"}
- function rowsOf(o,col){return o.lines.map(function(x){var it=byCode[x.code],u=window.loanImg?loanImg(x.code):"",miss=x.qty-x.ret;
-  return "<tr"+(miss?" style='background:#FCEBEB'":"")+"><td style='padding:6px 0;width:52px'>"+(u?"<img src='"+u+"' width='44' height='44' alt='' style='display:block;width:44px;height:44px;object-fit:contain;border-radius:8px;background:"+Y.bg+"'>":"")+"</td><td style='padding:6px 8px;font-size:14px;color:"+Y.tx+"'><b>"+esc(it?(it[2]+(it[3]?" "+it[3]:"")):x.code)+"</b><div style='font-size:12px;color:"+Y.mu+"'>"+L2(x.code)+(miss?" · <span style='color:#A32D2D'>ناقص "+miss+"</span>":"")+"</div></td><td align='left' style='padding:6px 0;font-size:15px;font-weight:bold;white-space:nowrap;color:"+(miss?"#A32D2D":Y.tx)+"'>"+x.ret+" / "+x.qty+"</td></tr>"}).join("")}
+ function qt(n){return n===1?'قطعة وحدة':n===2?'قطعتين':n+(n>2&&n<11?' قطع':' قطعة')}
+ function rowsOf(o,f,v,c){return o.lines.filter(f).map(function(x){var it=byCode[x.code],u=window.loanImg?loanImg(x.code):"";
+  return "<tr><td style='padding:6px 0;width:52px'>"+(u?"<img src='"+u+"' width='44' height='44' alt='' style='display:block;width:44px;height:44px;object-fit:contain;border-radius:8px;background:"+Y.bg+"'>":"")+"</td><td style='padding:6px 8px;font-size:14px;color:"+Y.tx+"'><b>"+esc(it?(it[2]+(it[3]?" "+it[3]:"")):x.code)+"</b><div style='font-size:12px;color:"+Y.mu+"'>"+L2(x.code)+"</div></td><td align='left' style='padding:6px 0;font-size:17px;font-weight:bold;white-space:nowrap;color:"+c+"'>"+v(x)+"</td></tr>"}).join("")}
+ function secH(t,c){return "<tr><td colspan='3' style='padding:10px 0 4px;font-size:14px;font-weight:bold;color:"+c+";border-bottom:1px solid "+Y.ds+"'>"+t+"</td></tr>"}
  function locC(v){return v===WHM?["WH-M","المستودع الرئيسي"]:[esc(String(v||"").replace(/^SV /,"")),esc(v||"")]}
- function retMail(o){var h=o.h;return shell("🔁 قطع راجعة · أكّد الاستلام",[["LOAN",esc(h.ToLoc||"")],locC(h.FromLoc)],[["طلعت",o.tq],["ترجع",o.back,"#27500A"],["ناقص",o.miss,o.miss?"#A32D2D":Y.tx]],
-  "<b>"+esc(o.by)+"</b> رجّع قطع الإعارة "+L2(NO)+". عدّها لما تستلمها واضغط الزر."+(o.note?"<br><span style='font-size:13px;color:"+Y.mu+"'>ملاحظة: "+esc(o.note)+"</span>":""),rowsOf(o),
-  "📷 صوّر "+o.photos+" صورة للقطع، محفوظة مع الطلب.",[BASE+"srr.html?retok="+NO,"✔ تأكيد استلام الإرجاع"],"الكميات اللي تأكدها ترجع للرصيد ويتقفل الطلب")}
- function closeMail(o){var h=o.h;return shell("✔ الإعارة انقفلت",[["LOAN",esc(h.ToLoc||"")],locC(h.FromLoc)],[["طلعت",o.tq],["رجعت",o.back,"#27500A"],["ناقص",o.miss,o.miss?"#A32D2D":Y.tx]],
-  "السلام عليكم"+(h.RequestedBy?" <b>"+esc(h.RequestedBy)+"</b>":"")+"،<br>استلم "+esc(o.by)+" القطع الراجعة، وانقفل طلب الإعارة "+L2(NO)+"."+(o.miss?"<br><b style='color:#A32D2D'>فيه "+o.miss+" قطعة ما رجعت، وتنسجل نقص بعد موافقة إدارة المتجر.</b>":" كل القطع رجعت ✓"),rowsOf(o),o.note?"ملاحظة: "+esc(o.note):"",null,"شكراً لك")}
+ function nowR(o,t){return o.back?secH(t,"#27500A")+rowsOf(o,function(x){return x.ret},function(x){return x.ret},"#27500A"):""}
+ function retMail(o){var h=o.h;return shell("🔁 قطع راجعة · أكّد الاستلام",[["LOAN",esc(h.ToLoc||"")],locC(h.FromLoc)],[["طلعت",o.tq],["راجع الحين",o.back,"#27500A"],[o.open?"يبقى عنده":"ناقص",o.rest,o.rest?(o.open?Y.cd:"#A32D2D"):Y.tx]],
+  "<b>"+esc(o.by)+"</b> رجّع "+qt(o.back)+" من الإعارة "+L2(NO)+". عدّها لما تستلمها واضغط الزر."+(o.open?"<br>هذي دفعة من الطلب، والباقي "+qt(o.rest)+" بيرجع بعدين.":"")+(o.rest&&!o.open?"<br><b style='color:#A32D2D'>كتب إن الباقي ما راح يرجع: "+qt(o.rest)+".</b>":"")+(o.note?"<br><span style='font-size:13px;color:"+Y.mu+"'>ملاحظة: "+esc(o.note)+"</span>":""),nowR(o,"القطع الراجعة الحين"),
+  o.photos?"📷 "+o.photos+" صورة للقطع محفوظة مع الطلب.":"",[BASE+"srr.html?retok="+NO,"✔ تأكيد استلام الإرجاع"],o.open?"الكميات اللي تأكدها ترجع للرصيد، والطلب يبقى مفتوح للباقي":"الكميات اللي تأكدها ترجع للرصيد ويتقفل الطلب")}
+ function closeMail(o){var h=o.h,hi="السلام عليكم"+(h.RequestedBy?" <b>"+esc(h.RequestedBy)+"</b>":"")+"،<br>",lf=function(x){return x.qty-x.done};
+  return shell(o.open?"📦 وصل جزء من الإعارة":"✔ الإعارة انقفلت",[["LOAN",esc(h.ToLoc||"")],locC(h.FromLoc)],[["طلعت",o.tq],["رجعت",o.all,"#27500A"],[o.open?"باقي عندك":"ناقص",o.rest,o.rest?(o.open?Y.cd:"#A32D2D"):Y.tx]],
+  hi+"استلم "+esc(o.by)+" "+qt(o.back)+" من الإعارة "+L2(NO)+(o.open?". <b>الطلب باقي مفتوح</b> وعندك "+qt(o.rest)+(o.ret?"، آخر موعد لها <b>"+L2(o.ret)+"</b>":"")+".":"، وانقفل الطلب."+(o.rest?"<br><b style='color:#A32D2D'>ما رجعت "+qt(o.rest)+"، وتنسجل نقص بعد موافقة إدارة المتجر.</b>":" كل القطع رجعت ✓")),
+  nowR(o,"وصلت الحين")+(o.rest?secH(o.open?"باقي عندك":"ما رجعت",o.open?Y.cd:"#A32D2D")+rowsOf(o,lf,lf,o.open?Y.cd:"#A32D2D"):""),o.note?"ملاحظة: "+esc(o.note):"",
+  o.open?[BASE+"srr.html?ret="+NO,"🔁 سجّل إرجاع الباقي"]:null,o.open?"لما تخلص من الباقي، اضغط الزر وسجّل إرجاعه":"شكراً لك")}
 })();
 </script>
 </body>
