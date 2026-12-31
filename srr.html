@@ -1678,24 +1678,25 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
 })();
 </script>
 <script>
-/* ===== كود خصم على أصناف محددة — طلب الإدارات (31/12) ===== */
+/* ===== كود خصم (items:null = كل الأصناف) — طلب الإدارات (31/12) ===== */
 var DCO={};
 (function(){
- var CODES=[{h:"410077c640ee2ecd5def378b12ad3f07c2f58cc92a9e6e5d50aa94fab41db253",items:["15200052"],pct:15,min:120,exp:"2027-01-31"}];
+ var CODES=[{h:"410077c640ee2ecd5def378b12ad3f07c2f58cc92a9e6e5d50aa94fab41db253",items:null,pct:15,min:120,exp:"2027-01-31"}];
  var w=$("opayWrap");if(!w)return;var CUR=null,NAME="";
  var bx=document.createElement("div");bx.id="dcBox";bx.hidden=true;bx.style.cssText="margin-top:10px";
  bx.innerHTML="<span style='font-size:13px;color:var(--muted)'>كود خصم (اختياري) / Discount code</span><div style='display:flex;gap:8px;margin-top:4px;max-width:360px'><input id='dcIn' dir='ltr' autocomplete='off' maxlength='20' placeholder='CODE' style='flex:1;min-width:0;text-transform:uppercase'><button type='button' id='dcGo' style='background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer'>تطبيق</button></div><div id='dcMsg' role='status' style='font-size:14px;line-height:1.7;margin-top:6px'></div>";
  $("opaySel").after(bx);
  function dept(){return DEPT&&K==="out"}
- function qty(d){return d.items.reduce(function(a,c){return a+(+Q[c]||0)},0)}
+ function its(d){return d.items||Object.keys(byCode).filter(function(c){return +Q[c]>0})}
+ function qty(d){return its(d).reduce(function(a,c){return a+(+Q[c]||0)},0)}
  function say(t,ok){var m=$("dcMsg");m.innerHTML=t;m.style.color=ok?"var(--ok)":"var(--warn)"}
  function cell(c,h){var r=$("r-"+c),p=r&&r.querySelector(".p");if(p)p.innerHTML=h}
  function apply(){bx.hidden=!dept();
   Object.keys(DCO).forEach(function(c){byCode[c][6]=DCO[c];cell(c,fmt(DCO[c]));delete DCO[c]});
-  if(!CUR||!dept())return;var n=qty(CUR),i0=byCode[CUR.items[0]],nmx=esc(nm(i0));
-  if(n<CUR.min){say("✓ الكود صحيح: خصم <b>"+CUR.pct+"%</b> على «"+nmx+"» بس. يشتغل من <b>"+CUR.min+"</b> حبة وفوق"+(n?"، وأنت اخترت "+n:"")+".",false);return}
-  var save=0;CUR.items.forEach(function(c){var i=byCode[c],p=+i[6];if(!(p>0))return;var x=Math.round(p*(100-CUR.pct))/100;DCO[c]=p;i[6]=x;save+=(p-x)*(+Q[c]||0);cell(c,"<s style='opacity:.55'>"+fmt(p)+"</s> <b style='color:var(--ok)'>"+fmt(x)+"</b>")});
-  say("✓ خصم <b>"+CUR.pct+"%</b> على «"+nmx+"»: "+n+" حبة × <b>"+fmt(i0[6])+"</b> بدل "+fmt(DCO[i0[0]])+". وفّرت <b>"+fmt(save)+"</b> ريال.",true)}
+  if(!CUR||!dept())return;var n=qty(CUR),i0=CUR.items?byCode[CUR.items[0]]:null,on=i0?"«"+esc(nm(i0))+"» بس":"كل المنتجات";
+  if(n<CUR.min){say("✓ الكود صحيح: خصم <b>"+CUR.pct+"%</b> على "+on+". يشتغل من <b>"+CUR.min+"</b> قطعة وفوق"+(CUR.items?"":" في الطلب كله")+(n?"، وأنت اخترت "+n:"")+".",false);return}
+  var save=0;its(CUR).forEach(function(c){var i=byCode[c],p=+i[6];if(!(p>0))return;var x=Math.round(p*(100-CUR.pct))/100;DCO[c]=p;i[6]=x;save+=(p-x)*(+Q[c]||0);cell(c,"<s style='opacity:.55'>"+fmt(p)+"</s> <b style='color:var(--ok)'>"+fmt(x)+"</b>")});
+  say("✓ خصم <b>"+CUR.pct+"%</b> على "+on+" ("+n+" قطعة). وفّرت <b>"+fmt(save)+"</b> ريال.",true)}
  function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
  function go(){var v=$("dcIn").value.trim().toUpperCase();CUR=null;NAME="";if(!v){$("dcMsg").textContent="";sum();return}
   sha(v).then(function(h){var d=CODES.filter(function(x){return x.h===h})[0];
@@ -1706,7 +1707,7 @@ var DCO={};
  $("dcIn").addEventListener("input",function(){if(CUR){CUR=null;NAME="";sum()}$("dcMsg").textContent=""});
  var _s=sum;sum=function(){apply();return _s.apply(this,arguments)};
  var _r=render;render=function(){var r=_r.apply(this,arguments);if(CUR)apply();return r};
- var _c=collect;collect=function(){apply();var o=_c();if(o.dm&&CUR&&Object.keys(DCO).length)o.notes=(o.notes?o.notes+" | ":"")+"كود خصم "+NAME+": خصم "+CUR.pct+"% على "+nm(byCode[CUR.items[0]]);return o};
+ var _c=collect;collect=function(){apply();var o=_c();if(o.dm&&CUR&&Object.keys(DCO).length)o.notes=(o.notes?o.notes+" | ":"")+"كود خصم "+NAME+": خصم "+CUR.pct+"% على "+(CUR.items?nm(byCode[CUR.items[0]]):"كل المنتجات");return o};
  apply();
 })();
 </script>
