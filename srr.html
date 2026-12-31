@@ -803,6 +803,32 @@ function slaDone(h,L,Q,NO,ref,by,note,awb){var F="font-family:'Segoe UI',Tahoma,
  return "<div dir='rtl' style='direction:rtl;background:#f3f5f4;padding:24px 12px'><table align='center' width='560' cellpadding='0' cellspacing='0' border='0' dir='rtl' style='width:560px;background:#ffffff;border-collapse:collapse;border:1px solid #dde3e0'><tr><td style='padding:20px 28px;border-bottom:3px solid #5B3A8E'><table width='100%' cellpadding='0' cellspacing='0' border='0' dir='rtl'><tr><td style=\""+F+"font-size:20px;font-weight:700;color:#5B3A8E;text-align:right\">انصرف طلب سلة من المستودع</td><td align='left'><img src='"+B+"sv-logo-t.png' height='30' alt='SV Store' style='height:30px;border:0'></td></tr></table></td></tr><tr><td style='padding:14px 28px 6px;text-align:right'><table width='100%' cellpadding='0' cellspacing='0' border='0' dir='rtl' style='text-align:right'>"+
   rw("رقم طلب سلة","<span dir='ltr'>#"+esc(ref)+"</span>")+rw("الأصناف",it)+(awb?rw("بوليصة أرامكس","<a href='https://www.aramex.com/sa/en/track/results?ShipmentNumber="+awb+"' style='color:#5B3A8E'><span dir='ltr'>"+awb+"</span></a>"):"")+(note?rw("ملاحظة",esc(note)):"")+rw("صرفه",esc(by)+" · <span dir='ltr'>"+t+"</span>",1)+
   "</table></td></tr><tr><td style=\""+F+"font-size:14px;color:#1f2a24;padding:12px 28px 22px;text-align:right;line-height:1.8\">انخصمت "+(N===1?"القطعة":"القطع ("+N+")")+" من رصيد المستودع في البور ابز. باقي التسجيل في بوس مينا.<br><span style='font-size:12px;color:#6a736e' dir='ltr'>"+NO+"</span></td></tr></table></div>"}
+/* ===== بيان التسليم لطلبات الإدارات (ينبني وقت رفع الوصل) ===== */
+function dnImg(c){var M=typeof IM!=="undefined"?IM:{},v=M[c];if(!v&&byCode[c]){var e=byCode[c][1];for(var k in byCode)if(byCode[k][1]===e&&M[k]){v=M[k];break}}v=v||"sv-img-2/"+c+".jpg";return /^(data:|https?:)/.test(v)?v:DEP_BASE+v}
+function dnBoxes(d){var G="#0E6B43",L="#cfe0d6",T="#EEF6F1",M="#3c5a4a",FF="font-family:Segoe UI,Tahoma,Arial,sans-serif;",S=d.S,out=[],PG=[],q0=S.slice(),n0=0,tq=S.reduce(function(a,x){return a+x[1]},0);
+ function ar(t){return "<div dir='rtl' style='font-weight:normal;font-size:12px;color:"+M+";line-height:1.5;text-align:inherit'>"+t+"</div>"}
+ function kv(e,a,v){return "<tr><td style='background:"+T+";border:1px solid "+L+";padding:7px 10px;width:42%;vertical-align:middle;font-size:12.5px;font-weight:bold;color:"+G+"'>"+e+ar(a)+"</td><td style='border:1px solid "+L+";padding:7px 10px;vertical-align:middle;font-size:13.5px;font-weight:bold' dir='auto'>"+v+"</td></tr>"}
+ function th(e,a){return "<td style='background:"+G+";color:#fff;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:bold'>"+e+"<div dir='rtl' style='font-weight:normal;font-size:12px'>"+a+"</div></td>"}
+ function sg(e,a){return "<td style='width:50%;vertical-align:top;border:1px solid "+L+";padding:12px 14px'><div style='font-size:15px;font-weight:bold;color:"+G+"'>"+e+"</div>"+ar(a)+[["Name","الاسم"],["Staff No.","الرقم الوظيفي"],["Date","التاريخ"],["Signature","التوقيع"]].map(function(x){return "<table style='width:100%;border-collapse:collapse;margin-top:12px'><tr><td style='width:130px;font-size:12.5px;white-space:nowrap;vertical-align:bottom'><b>"+x[0]+"</b> <span style='color:"+M+"'>"+x[1]+"</span></td><td style='border-bottom:1px solid #7d9a8a;height:24px'></td></tr></table>"}).join("")+"</td>"}
+ var ref=d.po?"PO "+esc(d.po):"order "+esc(d.no),refA=d.po?"أمر الشراء ":"الطلب ";
+ while(q0.length>4)PG.push(q0.splice(0,7));PG.push(q0);var np=PG.length;
+ for(var p=0;p<np;p++){var part=PG[p],last=p===np-1;
+  var rows=part.map(function(x,i){var it=byCode[x[0]]||[x[0],"","",""],z=it[3]?" - "+it[3]:"",c="border:1px solid "+L+";padding:7px 6px;text-align:center;vertical-align:middle;";
+   return "<tr><td style='"+c+"font-size:14px'>"+(++n0)+"</td><td style='"+c+"'><img src='"+dnImg(String(x[0]))+"' alt='' style='height:54px;max-width:80px' onerror='this.style.display=\"none\"'></td><td style='"+c+"font-size:14px'><b>"+esc((it[1]||"")+z)+"</b>"+(it[2]?ar(esc(it[2])):"")+"</td><td style='"+c+"font-size:14px'>"+esc(it[0])+"</td><td style='"+c+"font-size:20px;font-weight:bold;color:"+G+"'>"+x[1]+"</td><td style='"+c+"font-size:20px;font-weight:bold;color:"+G+"'>"+x[1]+"</td></tr>"}).join("");
+  out.push("<div dir='ltr' style='"+FF+"width:760px;height:1070px;position:relative;background:#fff;color:#1b2a22;text-align:left;padding:8px'>"+
+   "<table style='width:100%;border-collapse:collapse;border-bottom:4px solid "+G+";margin-bottom:16px'><tr><td style='padding-bottom:10px'><img src=\""+QLOGO+"\" alt='' style='height:56px'></td><td style='text-align:right;padding-bottom:10px'><div style='font-size:28px;font-weight:bold;color:"+G+"'>Delivery Note</div><div dir='rtl' style='font-size:18px;font-weight:bold;color:"+G+";text-align:right'>بيان تسليم</div></td></tr></table>"+
+   "<table style='width:100%;border-collapse:collapse;margin-bottom:16px'><tr><td style='width:50%;vertical-align:top;padding-right:7px'><table style='width:100%;border-collapse:collapse'>"+(d.po?kv("PO No.","رقم أمر الشراء",esc(d.po)):"")+kv("SV Store Request No.","رقم الطلب",esc(d.no))+kv("Request Date","تاريخ الطلب",d.date)+kv("Payment","طريقة الدفع",d.pay==="تحويل"?"Bank Transfer":"PR / PO")+"</table></td>"+
+   "<td style='width:50%;vertical-align:top;padding-left:7px'><table style='width:100%;border-collapse:collapse'>"+kv("Delivered to","الجهة المستلمة",esc(d.to))+kv("Requested by","مقدم الطلب",esc(d.by))+kv("Delivery place","مكان التسليم",esc(d.place))+kv("Delivered from","الجهة المسلّمة","SV Store, Main Warehouse")+"</table></td></tr></table>"+
+   "<table style='width:100%;border-collapse:collapse'><tr>"+th("No.","م")+th("Photo","الصورة")+th("Description","الوصف")+th("SV Store Code","الباركود")+th("Ordered","المطلوب")+th("Delivered","المسلَّم")+"</tr>"+rows+
+   (last?"<tr><td colspan='4' style='background:"+T+";border:1px solid "+L+";padding:9px 12px;text-align:right;font-weight:bold;font-size:14px'>Total pieces · إجمالي القطع</td><td style='background:"+T+";border:1px solid "+L+";text-align:center;font-weight:bold;font-size:15px'>"+tq+"</td><td style='background:"+T+";border:1px solid "+L+";text-align:center;font-weight:bold;font-size:15px'>"+tq+"</td></tr>":"")+"</table>"+
+   (last?"<div style='margin:14px 0;padding:10px 14px;border-left:4px solid "+G+";background:#F6FAF8;font-size:13px;line-height:1.6'>The items above were received in full and in good condition against "+ref+".<div dir='rtl' style='text-align:right'>تم استلام الأصناف الموضحة أعلاه كاملة وبحالة سليمة مقابل "+refA+"<span dir='ltr'>"+esc(d.po||d.no)+"</span>.</div></div><table style='width:100%;border-collapse:separate;border-spacing:0'><tr>"+sg("Delivered by (SV Store)","المسلِّم")+"<td style='width:14px'></td>"+sg("Received by","المستلم")+"</tr></table>":"")+
+   "<div style='position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:11.5px;color:"+M+"'>SV Store · svstore@saudia.com"+(np>1?" · Page "+(p+1)+" / "+np:"")+"</div></div>")}
+ return out}
+function dnPdf(d){var libs=window.jspdf&&window.html2canvas?Promise.resolve():Promise.all([loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"),loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js")]);
+ return libs.then(function(){var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),B=dnBoxes(d);
+  return B.reduce(function(pr,h,i){return pr.then(function(){var box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0;background:#fff";box.innerHTML=h;document.body.appendChild(box);
+   var im=[].slice.call(box.querySelectorAll("img")).map(function(x){return x.complete?0:new Promise(function(r){x.onload=x.onerror=r})});
+   return Promise.all(im).then(function(){return html2canvas(box.firstChild,{scale:2,backgroundColor:"#ffffff",useCORS:true})}).then(function(c){document.body.removeChild(box);if(i)pdf.addPage();var w=194,H=c.height*w/c.width;if(H>281){w=w*281/H;H=281}pdf.addImage(c.toDataURL("image/jpeg",0.88),"JPEG",(210-w)/2,8,w,H)})})},Promise.resolve()).then(function(){return pdf.output("datauristring").split(",")[1]})})}
 /* ===== رفع وصل السداد (?pay=NO) ===== */
 (function(){var m=location.search.match(/[?&]pay=([A-Z]{3}-\d{4}-\d{4}|Q-\d{8}-\d{4})/);if(!m)return;var NO=m[1];document.documentElement.classList.add("paymode");document.documentElement.classList.add("paymode");
  var W=document.querySelector(".wrap[dir=rtl]");[].forEach.call(W.children,function(e){if(!e.classList.contains("band"))e.hidden=true});
@@ -824,17 +850,24 @@ function slaDone(h,L,Q,NO,ref,by,note,awb){var F="font-family:'Segoe UI',Tahoma,
    "<div style='font-size:16px'>المبلغ المطلوب: <b style='color:var(--brand)'>"+fmt(tot)+"</b> ريال شامل الضريبة</div>"+
    "<button type='button' id='pQ' style='justify-self:start'>⬇ تنزيل عرض السعر PDF</button>"+
    "<label class='f'>وصل السداد (صورة أو PDF) *<input type='file' id='pFile' accept='image/*,application/pdf'></label>"+
-   "<label class='f'>رقم أمر الشراء (PO)<input id='pPO' dir='ltr' value='"+esc(h.PONo||"")+"'></label>"+
+   "<label class='f'>رقم أمر الشراء (PO)"+(h.PayMethod==="PR/PO"?" *":"")+"<input id='pPO' dir='ltr' value='"+esc(h.PONo||"")+"'></label>"+
    "<div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><button type='button' id='pGo' style='background:var(--brand);color:#fff;border:0;border-radius:8px;padding:11px 22px;font-weight:700'>إرسال الوصل</button><span id='pMsg' style='color:var(--warn)'></span></div>";
   $("pQ").addEventListener("click",function(){quotePdf(o,h.Title,this)});
   $("pGo").addEventListener("click",function(){var b=this,f=$("pFile").files[0],pm=$("pMsg");pm.textContent="";
    if(!f){pm.textContent="اختر ملف الوصل.";return}if(f.size>4*1024*1024){pm.textContent="الملف أكبر من 4 ميجا.";return}
-   b.disabled=true;b.textContent="جاري الإرسال…";var rd=new FileReader();rd.onload=function(){var b64=String(rd.result).split(",")[1]||"";
+   var PO=$("pPO").value.trim();if(h.PayMethod==="PR/PO"&&!PO){pm.textContent="اكتب رقم أمر الشراء (PO).";$("pPO").focus();return}if(PO&&!/^[\w\-\/ ]{4,40}$/.test(PO)){pm.textContent="رقم أمر الشراء: أرقام وحروف إنجليزية بس.";$("pPO").focus();return}
+   b.disabled=true;b.textContent="جاري الإرسال…";
+   var pl=((h.Notes||"").match(/📍\s*التسليم للإدارة:\s*([^|\n]+)/)||[])[1],dd=new Date(h.ReqDate||h.Created||Date.now());
+   var dnP=/^DEP-/.test(NO)?Promise.race([dnPdf({no:NO,po:PO,pay:h.PayMethod,to:h.ToLoc||"",by:h.RequestedBy||"",place:(pl||"Pickup, SV Store Main Warehouse").trim(),date:dd.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}),S:o.S}),new Promise(function(r){setTimeout(function(){r("")},20000)})]).catch(function(){return ""}):Promise.resolve("");
+   dnP.then(function(DN){
+   var rd=new FileReader();rd.onload=function(){var b64=String(rd.result).split(",")[1]||"";
     var ext=(f.name.match(/\.(\w+)$/)||[,"pdf"])[1].toLowerCase();
-    post({mode:"pay",no:NO,po:$("pPO").value.trim(),name:"Receipt-"+NO+"."+ext,file:b64}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+    post({mode:"pay",no:NO,po:PO,name:"Receipt-"+NO+"."+ext,file:b64}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+     if(DN)return post({mode:"pay",no:NO,po:PO,name:"DeliveryNote-"+NO+".pdf",file:DN}).catch(function(){});
+    }).then(function(){
      msg("<div style='font-size:40px;line-height:1;color:var(--ok)'>✓</div><b style='font-size:18px'>وصلنا وصل السداد</b><p style='margin:0'>تتأكد إدارة المتجر من السداد، وبعدها يروح الطلب للمستودع للصرف، ويوصلك إيميل مع كل خطوة.</p>","var(--brand)");
     }).catch(function(e){pm.textContent="ما وصل الوصل ("+e.message+"). جرّب مرة ثانية.";b.disabled=false;b.textContent="إرسال الوصل";});};
-   rd.readAsDataURL(f);});
+   rd.readAsDataURL(f);})});
  }).catch(function(){msg("<b>ما قدرنا نحمّل الطلب.</b><p style='margin:0'>تأكد من الاتصال وجرّب مرة ثانية.</p>")});
 })();
 /* ===== تنفيذ الطلب (?f=NO) ===== */
