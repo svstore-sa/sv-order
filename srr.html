@@ -1681,7 +1681,7 @@ var L=document.getElementById("list");if(L&&window.MutationObserver){new Mutatio
 /* ===== كود خصم (items:null = كل الأصناف) — طلب الإدارات (31/12) ===== */
 var DCO={};
 (function(){
- var CODES=[{h:"410077c640ee2ecd5def378b12ad3f07c2f58cc92a9e6e5d50aa94fab41db253",items:null,pct:15,min:120,exp:"2027-01-31"}];
+ var CODES=[{h:"410077c640ee2ecd5def378b12ad3f07c2f58cc92a9e6e5d50aa94fab41db253",items:null,pct:15,min:120,exp:"2026-12-31"}];
  var w=$("opayWrap");if(!w)return;var CUR=null,NAME="";
  var bx=document.createElement("div");bx.id="dcBox";bx.hidden=true;bx.style.cssText="margin-top:10px";
  bx.innerHTML="<span style='font-size:13px;color:var(--muted)'>كود خصم (اختياري) / Discount code</span><div style='display:flex;gap:8px;margin-top:4px;max-width:360px'><input id='dcIn' dir='ltr' autocomplete='off' maxlength='20' placeholder='CODE' style='flex:1;min-width:0;text-transform:uppercase'><button type='button' id='dcGo' style='background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer'>تطبيق</button></div><div id='dcMsg' role='status' style='font-size:14px;line-height:1.7;margin-top:6px'></div>";
